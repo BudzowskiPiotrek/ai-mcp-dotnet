@@ -1,0 +1,30 @@
+## Build artifacts
+bin/
+obj/
+TestResults/
+coverage/
+
+## IDE
+.vs/
+.idea/
+.vscode/
+
+## Configuration and secrets
+appsettings*.json
+!appsettings.example.json
+.env
+.env.*
+secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+## Local files
+*.user
+*.suo
+*.log
+
+## OS
+.DS_Store
+Thumbs.db

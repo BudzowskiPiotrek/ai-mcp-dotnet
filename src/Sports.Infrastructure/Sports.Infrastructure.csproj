@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sports.Application\Sports.Application.csproj" />
+    <ProjectReference Include="..\Sports.Domain\Sports.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
