@@ -1,3 +1,5 @@
+using AI.Application.Conversations;
+using AI.Infrastructure.Conversations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,6 +11,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddSingleton<IConversationRepository, InMemoryConversationRepository>();
+
         return services;
     }
 }
