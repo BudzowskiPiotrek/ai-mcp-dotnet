@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-
-  <ItemGroup>
-    <ProjectReference Include="..\Sports.Application\Sports.Application.csproj" />
-    <ProjectReference Include="..\Sports.Infrastructure\Sports.Infrastructure.csproj" />
-  </ItemGroup>
-
-</Project>

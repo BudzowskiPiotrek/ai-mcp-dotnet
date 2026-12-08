@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/AI.Api/AI.Api.csproj" />
+    <Project Path="src/AI.Application/AI.Application.csproj" />
+    <Project Path="src/AI.Domain/AI.Domain.csproj" />
+    <Project Path="src/AI.Infrastructure/AI.Infrastructure.csproj" />
+  </Folder>
+</Solution>

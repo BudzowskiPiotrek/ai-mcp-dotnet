@@ -1,0 +1,37 @@
+var builder = WebApplication.CreateBuilder(args);
+
+// ----------------------------------------------------- Logging
+builder.Logging.ClearProviders();
+
+// ----------------------------------------------------- API services
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks();
+
+// ----------------------------------------------------- OpenAPI
+builder.Services.AddOpenApi();
+
+// ----------------------------------------------------- Application and Infrastructure
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// ----------------------------------------------------- HTTP Pipeline
+var app = builder.Build();
+
+// ----------------------------------------------------- Error handling
+app.UseExceptionHandler();
+
+// ----------------------------------------------------- Development
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+// ----------------------------------------------------- Middleware
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+// ----------------------------------------------------- Endpoints
+app.MapControllers();
+app.MapHealthChecks("/health");
+// ----------------------------------------------------- Run
+app.Run();
