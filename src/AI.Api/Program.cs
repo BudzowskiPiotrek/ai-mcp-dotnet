@@ -2,6 +2,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ----------------------------------------------------- Logging
 builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 
 // ----------------------------------------------------- API services
 builder.Services.AddControllers();
@@ -20,6 +21,7 @@ var app = builder.Build();
 
 // ----------------------------------------------------- Error handling
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // ----------------------------------------------------- Development
 if (app.Environment.IsDevelopment())
@@ -35,3 +37,5 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 // ----------------------------------------------------- Run
 app.Run();
+
+public partial class Program;

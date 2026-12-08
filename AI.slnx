@@ -10,4 +10,7 @@
     <Project Path="src/AI.Domain/AI.Domain.csproj" />
     <Project Path="src/AI.Infrastructure/AI.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AI.Tests/AI.Tests.csproj" />
+  </Folder>
 </Solution>
