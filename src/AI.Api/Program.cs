@@ -1,3 +1,5 @@
+using AI.Api.Authentication;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ----------------------------------------------------- Logging
@@ -16,6 +18,13 @@ builder.Services.AddOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// ----------------------------------------------------- Authentication
+builder.Services
+    .AddAuthentication(ApiKeyAuthenticationOptions.Scheme)
+    .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(
+        ApiKeyAuthenticationOptions.Scheme,
+        options => builder.Configuration.GetSection("Authentication").Bind(options));
+
 // ----------------------------------------------------- HTTP Pipeline
 var app = builder.Build();
 
@@ -31,6 +40,7 @@ if (app.Environment.IsDevelopment())
 // ----------------------------------------------------- Middleware
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 // ----------------------------------------------------- Endpoints
 app.MapControllers();

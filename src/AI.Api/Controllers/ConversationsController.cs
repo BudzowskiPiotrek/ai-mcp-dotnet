@@ -1,10 +1,12 @@
 using AI.Api.Contracts.Conversations;
 using AI.Application.Conversations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AI.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/v1/conversations")]
 public sealed class ConversationsController : ControllerBase
 {

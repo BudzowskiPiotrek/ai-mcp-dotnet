@@ -1,21 +1,21 @@
 using System.Net;
 using System.Net.Http.Json;
 using AI.Application.Conversations;
+using AI.Tests.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AI.Tests.Conversations;
 
-public class ConversationApiTests : IClassFixture<WebApplicationFactory<Program>>
+public class ConversationApiTests : IClassFixture<ApiKeyWebApplicationFactory>
 {
     private const string BasePath = "/api/v1/conversations";
 
     private readonly HttpClient _client;
 
-    public ConversationApiTests(WebApplicationFactory<Program> factory)
+    public ConversationApiTests(ApiKeyWebApplicationFactory factory)
     {
-        _client = factory.CreateClient();
+        _client = factory.CreateAuthenticatedClient();
     }
 
     [Fact]
