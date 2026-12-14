@@ -1,4 +1,5 @@
 using AI.Api.Authentication;
+using AI.Api.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,8 +23,17 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services
     .AddAuthentication(ApiKeyAuthenticationOptions.Scheme)
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(
-        ApiKeyAuthenticationOptions.Scheme,
-        options => builder.Configuration.GetSection("Authentication").Bind(options));
+    ApiKeyAuthenticationOptions.Scheme, options =>
+        builder.Configuration.GetSection("Authentication").Bind(options));
+
+// ----------------------------------------------------- Authorization and user context
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(ApiScopes.ConversationsRead, policy =>
+        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsRead));
+    options.AddPolicy(ApiScopes.ConversationsWrite, policy =>
+        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsWrite));
+});
 
 // ----------------------------------------------------- HTTP Pipeline
 var app = builder.Build();
@@ -42,6 +52,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<UserContextMiddleware>();
 // ----------------------------------------------------- Endpoints
 app.MapControllers();
 app.MapHealthChecks("/health");

@@ -1,4 +1,5 @@
 using AI.Api.Contracts.Conversations;
+using AI.Api.Authorization;
 using AI.Application.Conversations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace AI.Api.Controllers;
 
 [ApiController]
-[Authorize]
 [Route("api/v1/conversations")]
 public sealed class ConversationsController : ControllerBase
 {
@@ -18,6 +18,7 @@ public sealed class ConversationsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = ApiScopes.ConversationsWrite)]
     [ProducesResponseType<ConversationDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ConversationDto>> Create(
@@ -32,6 +33,7 @@ public sealed class ConversationsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = ApiScopes.ConversationsRead)]
     [ProducesResponseType<ConversationDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ConversationDto>> GetById(

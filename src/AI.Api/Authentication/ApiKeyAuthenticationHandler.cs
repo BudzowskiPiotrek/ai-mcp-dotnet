@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
+using AI.Api.Authorization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
@@ -20,14 +21,16 @@ public sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<ApiKeyAu
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Headers.TryGetValue(Options.HeaderName, out var provided) ||
-            string.IsNullOrWhiteSpace(Options.ApiKey))
+            string.IsNullOrWhiteSpace(provided))
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        return Task.FromResult(FixedTimeEquals(provided.ToString(), Options.ApiKey)
-            ? AuthenticateResult.Success(CreateTicket())
-            : AuthenticateResult.Fail("Invalid API key."));
+        var client = FindClient(provided.ToString());
+
+        return Task.FromResult(client is null
+            ? AuthenticateResult.Fail("Invalid API key.")
+            : AuthenticateResult.Success(CreateTicket(client)));
     }
 
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
@@ -39,11 +42,43 @@ public sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<ApiKeyAu
             .ExecuteAsync(Context);
     }
 
-    private AuthenticationTicket CreateTicket()
+    protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
     {
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "api-client")],
-            Scheme.Name);
+        return Results.Problem(
+            statusCode: StatusCodes.Status403Forbidden,
+            title: "Forbidden",
+            detail: "The authenticated consumer does not have the required permission.")
+            .ExecuteAsync(Context);
+    }
+
+    private ApiKeyClientOptions? FindClient(string providedKey)
+    {
+        ApiKeyClientOptions? matched = null;
+
+        foreach (var client in Options.Clients)
+        {
+            if (!string.IsNullOrWhiteSpace(client.ApiKey) &&
+                FixedTimeEquals(providedKey, client.ApiKey))
+            {
+                matched = client;
+            }
+        }
+
+        return matched;
+    }
+
+    private AuthenticationTicket CreateTicket(ApiKeyClientOptions client)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.Name, client.Name)
+        };
+
+        claims.AddRange(client.Scopes
+            .Where(scope => !string.IsNullOrWhiteSpace(scope))
+            .Select(scope => new Claim(ApiScopes.ClaimType, scope)));
+
+        var identity = new ClaimsIdentity(claims, Scheme.Name);
 
         return new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name);
     }

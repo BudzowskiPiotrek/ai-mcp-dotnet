@@ -9,5 +9,14 @@ public sealed class ApiKeyAuthenticationOptions : AuthenticationSchemeOptions
 
     public string HeaderName { get; set; } = DefaultHeaderName;
 
-    public string? ApiKey { get; set; }
+    public List<ApiKeyClientOptions> Clients { get; set; } = [];
+}
+
+public sealed class ApiKeyClientOptions
+{
+    public string Name { get; set; } = string.Empty;
+
+    public string ApiKey { get; set; } = string.Empty;
+
+    public string[] Scopes { get; set; } = [];
 }
