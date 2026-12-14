@@ -1,0 +1,53 @@
+using AI.Infrastructure.Llm;
+
+namespace AI.Tests.Llm;
+
+public class LlmClientOptionsValidatorTests
+{
+    private readonly LlmClientOptionsValidator _validator = new();
+
+    [Fact]
+    public void Validate_DefaultOptions_Succeeds()
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var options = new LlmClientOptions();
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var result = _validator.Validate(null, options);
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.True(result.Succeeded);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(301)]
+    public void Validate_TimeoutOutOfRange_Fails(int timeoutSeconds)
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var options = new LlmClientOptions { TimeoutSeconds = timeoutSeconds };
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var result = _validator.Validate(null, options);
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.True(result.Failed);
+        Assert.Contains(result.Failures, failure => failure.Contains("TimeoutSeconds"));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100_001)]
+    public void Validate_MaxOutputTokensOutOfRange_Fails(int maxOutputTokens)
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var options = new LlmClientOptions { MaxOutputTokens = maxOutputTokens };
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var result = _validator.Validate(null, options);
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.True(result.Failed);
+        Assert.Contains(result.Failures, failure => failure.Contains("MaxOutputTokens"));
+    }
+}
