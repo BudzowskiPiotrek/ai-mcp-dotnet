@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
 using AI.Application.Conversations;
 using AI.Domain.Conversations;
+using System.Collections.Concurrent;
 
 namespace AI.Infrastructure.Conversations;
 
@@ -24,5 +24,14 @@ public sealed class InMemoryConversationRepository : IConversationRepository
         _conversations.TryGetValue(id, out var conversation);
 
         return Task.FromResult(conversation);
+    }
+
+    public Task UpdateAsync(
+        Conversation conversation,
+        CancellationToken cancellationToken = default)
+    {
+        _conversations[conversation.Id] = conversation;
+
+        return Task.CompletedTask;
     }
 }

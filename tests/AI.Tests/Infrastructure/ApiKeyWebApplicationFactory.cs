@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using AI.Api.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -8,6 +10,10 @@ namespace AI.Tests.Infrastructure;
 public sealed class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
 {
     public const string HeaderName = "X-Api-Key";
+    public const string UserIdHeader = "X-User-Id";
+    public const string SignatureHeader = "X-User-Signature";
+
+    public const string DefaultUserId = "test-user-123";
 
     public const string FullAccessClient = "test-full";
     public const string FullAccessApiKey = "test-full-api-key";
@@ -39,19 +45,19 @@ public sealed class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
         });
     }
 
-    public HttpClient CreateAuthenticatedClient()
+    public HttpClient CreateAuthenticatedClient(string userId = DefaultUserId)
     {
-        return CreateClientWithApiKey(FullAccessApiKey);
+        return CreateClientWithUser(FullAccessApiKey, userId);
     }
 
-    public HttpClient CreateReadOnlyClient()
+    public HttpClient CreateReadOnlyClient(string userId = DefaultUserId)
     {
-        return CreateClientWithApiKey(ReadOnlyApiKey);
+        return CreateClientWithUser(ReadOnlyApiKey, userId);
     }
 
-    public HttpClient CreateNoScopesClient()
+    public HttpClient CreateNoScopesClient(string userId = DefaultUserId)
     {
-        return CreateClientWithApiKey(NoScopesApiKey);
+        return CreateClientWithUser(NoScopesApiKey, userId);
     }
 
     public HttpClient CreateClientWithApiKey(string apiKey)
@@ -60,5 +66,26 @@ public sealed class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
         client.DefaultRequestHeaders.Add(HeaderName, apiKey);
 
         return client;
+    }
+
+    public HttpClient CreateClientWithUser(string apiKey, string userId)
+    {
+        var client = CreateClientWithApiKey(apiKey);
+
+        client.DefaultRequestHeaders.Add(UserIdHeader, userId);
+        client.DefaultRequestHeaders.Add(
+            SignatureHeader,
+            CreateSignature(userId, apiKey));
+
+        return client;
+    }
+
+    public static string CreateSignature(string userId, string apiKey)
+    {
+        var signature = HMACSHA256.HashData(
+            Encoding.UTF8.GetBytes(apiKey),
+            Encoding.UTF8.GetBytes(userId));
+
+        return Convert.ToBase64String(signature);
     }
 }

@@ -11,10 +11,12 @@ public class ConversationApiTests : IClassFixture<ApiKeyWebApplicationFactory>
 {
     private const string BasePath = "/api/v1/conversations";
 
+    private readonly ApiKeyWebApplicationFactory _factory;
     private readonly HttpClient _client;
 
     public ConversationApiTests(ApiKeyWebApplicationFactory factory)
     {
+        _factory = factory;
         _client = factory.CreateAuthenticatedClient();
     }
 
@@ -105,6 +107,20 @@ public class ConversationApiTests : IClassFixture<ApiKeyWebApplicationFactory>
         Assert.NotEmpty(problem.Errors);
         Assert.Contains(problem.Errors.Keys, key =>
             string.Equals(key, "Title", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsNotFoundForAnotherUser()
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var created = await CreateConversationAsync("Conversation owned by another user");
+        using var anotherUserClient = _factory.CreateAuthenticatedClient("another-user");
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var response = await anotherUserClient.GetAsync($"{BasePath}/{created.Id}");
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private async Task<ConversationDto> CreateConversationAsync(string title)

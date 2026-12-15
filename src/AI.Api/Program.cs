@@ -30,9 +30,11 @@ builder.Services
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(ApiScopes.ConversationsRead, policy =>
-        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsRead));
+        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsRead)
+              .RequireClaim(UserContextClaims.UserId));
     options.AddPolicy(ApiScopes.ConversationsWrite, policy =>
-        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsWrite));
+        policy.RequireClaim(ApiScopes.ClaimType, ApiScopes.ConversationsWrite)
+              .RequireClaim(UserContextClaims.UserId));
 });
 
 // ----------------------------------------------------- HTTP Pipeline
@@ -51,8 +53,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
-app.UseAuthorization();
 app.UseMiddleware<UserContextMiddleware>();
+app.UseAuthorization();
 // ----------------------------------------------------- Endpoints
 app.MapControllers();
 app.MapHealthChecks("/health");

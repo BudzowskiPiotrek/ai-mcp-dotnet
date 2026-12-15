@@ -1,5 +1,6 @@
-using AI.Api.Contracts.Conversations;
+using AI.Api.Authentication;
 using AI.Api.Authorization;
+using AI.Api.Contracts.Conversations;
 using AI.Application.Conversations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,13 +11,18 @@ namespace AI.Api.Controllers;
 [Route("api/v1/conversations")]
 public sealed class ConversationsController : ControllerBase
 {
+    #region Fields
     private readonly ConversationService _conversations;
+    #endregion
 
+    #region Constructors
     public ConversationsController(ConversationService conversations)
     {
         _conversations = conversations;
     }
+    #endregion
 
+    #region Methods
     [HttpPost]
     [Authorize(Policy = ApiScopes.ConversationsWrite)]
     [ProducesResponseType<ConversationDto>(StatusCodes.Status201Created)]
@@ -25,8 +31,16 @@ public sealed class ConversationsController : ControllerBase
         CreateConversationRequest request,
         CancellationToken cancellationToken)
     {
+        var userId = GetUserId();
+
+        if (userId is null)
+        {
+            return Forbid();
+        }
+
         var conversation = await _conversations.CreateAsync(
             request.Title,
+            userId,
             cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = conversation.Id }, conversation);
@@ -40,8 +54,26 @@ public sealed class ConversationsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        var conversation = await _conversations.GetAsync(id, cancellationToken);
+        var userId = GetUserId();
+
+        if (userId is null)
+        {
+            return Forbid();
+        }
+
+        var conversation = await _conversations.GetAsync(
+            id,
+            userId,
+            cancellationToken);
 
         return conversation is null ? NotFound() : Ok(conversation);
     }
+    #endregion
+
+    #region Private Methods
+    private string? GetUserId()
+    {
+        return User.FindFirst(UserContextClaims.UserId)?.Value;
+    }
+    #endregion
 }
