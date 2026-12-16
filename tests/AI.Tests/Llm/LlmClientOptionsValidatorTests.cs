@@ -50,4 +50,32 @@ public class LlmClientOptionsValidatorTests
         Assert.True(result.Failed);
         Assert.Contains(result.Failures, failure => failure.Contains("MaxOutputTokens"));
     }
+
+    [Fact]
+    public void Validate_InvalidBaseUrl_Fails()
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var options = new LlmClientOptions { BaseUrl = "not-a-url" };
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var result = _validator.Validate(null, options);
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.True(result.Failed);
+        Assert.Contains(result.Failures, failure => failure.Contains("BaseUrl"));
+    }
+
+    [Fact]
+    public void Validate_EmptyModel_Fails()
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        var options = new LlmClientOptions { Model = "   " };
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var result = _validator.Validate(null, options);
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.True(result.Failed);
+        Assert.Contains(result.Failures, failure => failure.Contains("Model"));
+    }
 }

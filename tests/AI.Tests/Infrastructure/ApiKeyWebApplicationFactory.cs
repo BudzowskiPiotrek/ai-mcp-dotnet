@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace AI.Tests.Infrastructure;
 
-public sealed class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
+public class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
 {
     public const string HeaderName = "X-Api-Key";
     public const string UserIdHeader = "X-User-Id";
