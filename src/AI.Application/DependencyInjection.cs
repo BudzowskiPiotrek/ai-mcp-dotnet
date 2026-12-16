@@ -1,3 +1,4 @@
+using AI.Application.Assistant;
 using AI.Application.Conversations;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,6 +9,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<ConversationService>();
+        services.AddScoped<AssistantService>();
 
         return services;
     }
