@@ -8,6 +8,17 @@ public sealed class LlmClientOptionsValidator : IValidateOptions<LlmClientOption
     {
         var failures = new List<string>();
 
+        if (!Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseUri) ||
+            (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
+        {
+            failures.Add("Llm:BaseUrl must be an absolute HTTP or HTTPS URL.");
+        }
+
+        if (string.IsNullOrWhiteSpace(options.Model))
+        {
+            failures.Add("Llm:Model is required.");
+        }
+
         if (options.TimeoutSeconds is < 1 or > 300)
         {
             failures.Add("Llm:TimeoutSeconds must be between 1 and 300.");

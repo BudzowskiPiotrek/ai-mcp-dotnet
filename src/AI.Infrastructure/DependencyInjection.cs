@@ -1,4 +1,5 @@
 using AI.Application.Conversations;
+using AI.Application.Llm;
 using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Llm;
 using Microsoft.Extensions.Configuration;
@@ -20,6 +21,12 @@ public static class DependencyInjection
                 .ValidateOnStart();
 
         services.AddSingleton<IValidateOptions<LlmClientOptions>, LlmClientOptionsValidator>();
+
+        services.AddSingleton(_ => new HttpClient
+        {
+            Timeout = Timeout.InfiniteTimeSpan
+        });
+        services.AddSingleton<ILlmClient, OpenAiLlmClient>();
 
         return services;
     }
