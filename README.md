@@ -15,10 +15,11 @@ Early-stage project. It currently includes:
 - Base API with health checks, ProblemDetails, and OpenAPI.
 - In-memory conversation management with per-user ownership.
 - OpenAI LLM integration and `POST /api/v1/assistant/query` (requires external `Llm:ApiKey`).
+- OpenAI embedding generation (`text-embedding-3-small`, requires external `Embeddings:ApiKey`), currently without an HTTP endpoint.
 - Unit and integration tests.
 - Continuous integration with GitHub Actions.
 
-There is no embeddings, RAG, or MCP integration yet.
+There is no vector storage, RAG, or MCP integration yet.
 
 ## Stack
 
@@ -45,9 +46,11 @@ Set credentials externally (do not commit them):
 ```bash
 export Llm__ApiKey="<your-openai-api-key>"
 export Llm__Model="gpt-4o-mini"
+export Embeddings__ApiKey="<your-openai-api-key>"
+export Embeddings__Model="text-embedding-3-small"
 ```
 
-Optional: `Llm__BaseUrl`, `Llm__TimeoutSeconds`, `Llm__MaxOutputTokens`.
+Optional: `Llm__BaseUrl`, `Llm__TimeoutSeconds`, `Llm__MaxOutputTokens`, `Embeddings__BaseUrl`, `Embeddings__TimeoutSeconds`, `Embeddings__ExpectedDimensions` (default `1536`).
 Assistant endpoint: `POST /api/v1/assistant/query` with `ConversationId` and `Prompt`.
 
 ## Tests
