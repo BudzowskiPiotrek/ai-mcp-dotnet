@@ -13,7 +13,7 @@ HabityFit API → AI API
 Early-stage project. It currently includes:
 
 - Base API with health checks, ProblemDetails, and OpenAPI.
-- In-memory conversation management with per-user ownership.
+- PostgreSQL conversation persistence with per-user ownership (EF Core, migrations are manual).
 - OpenAI LLM integration and `POST /api/v1/assistant/query` (requires external `Llm:ApiKey`).
 - OpenAI embedding generation (`text-embedding-3-small`, requires external `Embeddings:ApiKey`), currently without an HTTP endpoint.
 - Unit and integration tests.
@@ -26,6 +26,7 @@ There is no vector storage, RAG, or MCP integration yet.
 - .NET 10
 - ASP.NET Core
 - Layered architecture: `Api`, `Application`, `Domain`, and `Infrastructure`
+- PostgreSQL with EF Core (`Npgsql.EntityFrameworkCore.PostgreSQL`)
 - xUnit
 
 ## Run
@@ -38,6 +39,14 @@ The service is available at `http://localhost:5204`.
 
 - Health: `GET /health`
 - OpenAPI document: `GET /openapi/v1.json` in `Development`
+
+The service requires a PostgreSQL connection string (`ConnectionStrings:Postgres`) and fails at startup if it is missing. Set it externally (do not commit it):
+
+```bash
+export ConnectionStrings__Postgres="Host=localhost;Port=5432;Database=ai_api;Username=<user>;Password=<password>"
+```
+
+Migrations are applied manually; the service does not run migrations at startup.
 
 ## OpenAI configuration
 
@@ -73,4 +82,4 @@ tests/
 
 ## Limitations
 
-Conversation storage is in memory and is lost when the service restarts. Decisions about embeddings, vector database, and later AI capabilities are still pending.
+Conversations are stored in PostgreSQL, schema migrations are manual. Vector storage (`pgvector`), RAG, and MCP are not implemented yet.
