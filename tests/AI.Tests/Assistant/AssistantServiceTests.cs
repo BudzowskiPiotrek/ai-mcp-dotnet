@@ -2,7 +2,7 @@ using AI.Application.Assistant;
 using AI.Application.Conversations;
 using AI.Application.Llm;
 using AI.Domain.Conversations;
-using AI.Infrastructure.Conversations;
+using AI.Tests.Conversations;
 using AI.Tests.Llm;
 
 namespace AI.Tests.Assistant;

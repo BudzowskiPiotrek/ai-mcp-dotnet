@@ -4,6 +4,8 @@ using AI.Application.Llm;
 using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Embeddings;
 using AI.Infrastructure.Llm;
+using AI.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -16,8 +18,22 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        // PostgreSQL ---------------------------------------------------------------------------
+        services.AddOptions<PostgresOptions>()
+                .Bind(configuration.GetSection(PostgresOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<PostgresOptions>, PostgresOptionsValidator>();
+
+        services.AddDbContext<ConversationDbContext>((serviceProvider, options) =>
+        {
+            var postgres = serviceProvider.GetRequiredService<IOptions<PostgresOptions>>().Value;
+
+            options.UseNpgsql(postgres.Postgres);
+        });
+
         // Conversation services ----------------------------------------------------------------
-        services.AddSingleton<IConversationRepository, InMemoryConversationRepository>();
+        services.AddScoped<IConversationRepository, EfConversationRepository>();
 
         // LLM services -------------------------------------------------------------------------
         services.AddOptions<LlmClientOptions>()

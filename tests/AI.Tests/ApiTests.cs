@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using AI.Tests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -7,11 +8,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AI.Tests;
 
-public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
+public class ApiTests : IClassFixture<ApiWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly ApiWebApplicationFactory _factory;
 
-    public ApiTests(WebApplicationFactory<Program> factory)
+    public ApiTests(ApiWebApplicationFactory factory)
     {
         _factory = factory;
     }

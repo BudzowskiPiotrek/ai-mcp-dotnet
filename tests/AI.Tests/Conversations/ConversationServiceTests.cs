@@ -1,6 +1,5 @@
 using AI.Application.Conversations;
 using AI.Domain.Conversations;
-using AI.Infrastructure.Conversations;
 
 namespace AI.Tests.Conversations;
 

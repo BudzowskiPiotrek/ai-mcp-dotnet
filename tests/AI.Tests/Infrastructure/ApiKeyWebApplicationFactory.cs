@@ -1,13 +1,17 @@
 using System.Security.Cryptography;
 using System.Text;
 using AI.Api.Authorization;
+using AI.Application.Conversations;
+using AI.Tests.Conversations;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace AI.Tests.Infrastructure;
 
-public class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
+public class ApiKeyWebApplicationFactory : ApiWebApplicationFactory
 {
     public const string HeaderName = "X-Api-Key";
     public const string UserIdHeader = "X-User-Id";
@@ -26,6 +30,8 @@ public class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        base.ConfigureWebHost(builder);
+
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -42,6 +48,12 @@ public class ApiKeyWebApplicationFactory : WebApplicationFactory<Program>
                 ["Authentication:Clients:2:Name"] = NoScopesClient,
                 ["Authentication:Clients:2:ApiKey"] = NoScopesApiKey
             });
+        });
+
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IConversationRepository>();
+            services.AddSingleton<IConversationRepository, InMemoryConversationRepository>();
         });
     }
 

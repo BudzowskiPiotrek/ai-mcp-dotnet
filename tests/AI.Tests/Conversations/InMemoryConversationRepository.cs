@@ -2,7 +2,7 @@ using AI.Application.Conversations;
 using AI.Domain.Conversations;
 using System.Collections.Concurrent;
 
-namespace AI.Infrastructure.Conversations;
+namespace AI.Tests.Conversations;
 
 public sealed class InMemoryConversationRepository : IConversationRepository
 {
