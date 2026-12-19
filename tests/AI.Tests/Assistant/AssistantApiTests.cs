@@ -1,3 +1,5 @@
+using AI.Application.Conversations.Dto;
+using AI.Application.Assistant.Dto;
 using AI.Application.Assistant;
 using AI.Application.Conversations;
 using AI.Application.Llm;
@@ -38,7 +40,7 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<AssistantResponse>();
+        var result = await response.Content.ReadFromJsonAsync<AssistantResponseDto>();
 
         Assert.NotNull(result);
         Assert.Equal(conversation.Id, result.ConversationId);

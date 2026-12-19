@@ -1,3 +1,4 @@
+using AI.Application.Llm.Dto;
 using AI.Application.Llm;
 
 namespace AI.Tests.Llm;
@@ -9,7 +10,7 @@ public class LlmClientContractTests
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
         ILlmClient client = new FakeLlmClient();
-        var request = new LlmRequest("Hello", "Answer in English");
+        var request = new LlmRequestDto("Hello", "Answer in English");
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var response = await client.CompleteAsync(request);
@@ -35,6 +36,6 @@ public class LlmClientContractTests
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.CompleteAsync(new LlmRequest("Hello"), cancellation.Token));
+            client.CompleteAsync(new LlmRequestDto("Hello"), cancellation.Token));
     }
 }

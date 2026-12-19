@@ -1,3 +1,4 @@
+using AI.Application.Vectors.Dto;
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
@@ -41,7 +42,7 @@ public sealed class PostgresVectorStore : IVectorStore
     }
 
     public async Task UpsertAsync(
-        VectorRecord record,
+        VectorRecordDto record,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(record);
@@ -76,8 +77,8 @@ public sealed class PostgresVectorStore : IVectorStore
         }
     }
 
-    public async Task<IReadOnlyList<VectorSearchResult>> SearchAsync(
-        VectorSearchQuery query,
+    public async Task<IReadOnlyList<VectorSearchResultDto>> SearchAsync(
+        VectorSearchQueryDto query,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -116,7 +117,7 @@ public sealed class PostgresVectorStore : IVectorStore
                 AddParameter(command, "@filters", SerializeMetadata(query.MetadataFilters));
             }
 
-            var results = new List<VectorSearchResult>(query.Limit);
+            var results = new List<VectorSearchResultDto>(query.Limit);
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
@@ -125,7 +126,7 @@ public sealed class PostgresVectorStore : IVectorStore
                 var metadata = JsonSerializer.Deserialize<Dictionary<string, string>>(reader.GetString(2))
                                ?? new Dictionary<string, string>();
 
-                results.Add(new VectorSearchResult(
+                results.Add(new VectorSearchResultDto(
                     reader.GetGuid(0),
                     reader.GetDouble(1),
                     metadata));

@@ -1,3 +1,4 @@
+using AI.Application.Embeddings.Dto;
 using AI.Application.Embeddings;
 using AI.Infrastructure.Embeddings;
 using AI.Tests.Llm;
@@ -46,7 +47,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await generator.GenerateAsync(new EmbeddingRequest("Hola mundo"));
+        var response = await generator.GenerateAsync(new EmbeddingRequestDto("Hola mundo"));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(3, response.Vector.Count);
@@ -72,7 +73,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler, expectedDimensions: 3);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.InvalidResponse, exception.Failure);
@@ -86,7 +87,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler, apiKey: " ");
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.NotConfigured, exception.Failure);
@@ -101,7 +102,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("   ")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("   ")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.InvalidInput, exception.Failure);
@@ -119,7 +120,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.ProviderError, exception.Failure);
@@ -134,7 +135,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.InvalidResponse, exception.Failure);
@@ -153,7 +154,7 @@ public class OpenAiEmbeddingGeneratorTests
         var generator = CreateGenerator(handler, timeoutSeconds: 1);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola")));
+        var exception = await Assert.ThrowsAsync<EmbeddingException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(EmbeddingFailure.Timeout, exception.Failure);
@@ -170,6 +171,6 @@ public class OpenAiEmbeddingGeneratorTests
         await cancellation.CancelAsync();
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => generator.GenerateAsync(new EmbeddingRequest("Hola"), cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => generator.GenerateAsync(new EmbeddingRequestDto("Hola"), cancellation.Token));
     }
 }

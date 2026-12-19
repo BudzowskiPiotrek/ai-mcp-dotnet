@@ -1,3 +1,4 @@
+using AI.Application.Assistant.Dto;
 using AI.Api.Authentication;
 using AI.Api.Authorization;
 using AI.Api.Contracts.Assistant;
@@ -26,13 +27,13 @@ public sealed class AssistantController : ControllerBase
     #region Methods
     [HttpPost("query")]
     [Authorize(Policy = ApiScopes.ConversationsWrite)]
-    [ProducesResponseType<AssistantResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<AssistantResponseDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout)]
-    public async Task<ActionResult<AssistantResponse>> Query(
+    public async Task<ActionResult<AssistantResponseDto>> Query(
         AssistantQueryRequest request,
         CancellationToken cancellationToken)
     {
@@ -61,7 +62,7 @@ public sealed class AssistantController : ControllerBase
     #endregion
 
     #region Private Methods
-    private ActionResult<AssistantResponse> MapLlmFailure(LlmException exception)
+    private ActionResult<AssistantResponseDto> MapLlmFailure(LlmException exception)
     {
         return exception.Failure switch
         {

@@ -1,3 +1,4 @@
+using AI.Application.Conversations.Dto;
 using System.Net;
 using System.Net.Http.Json;
 using AI.Application.Conversations;

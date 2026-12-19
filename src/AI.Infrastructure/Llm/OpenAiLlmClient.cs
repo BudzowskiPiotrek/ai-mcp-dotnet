@@ -1,4 +1,5 @@
 using AI.Application.Llm;
+using AI.Application.Llm.Dto;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
 using System.Text;
@@ -19,8 +20,8 @@ public sealed class OpenAiLlmClient : ILlmClient
         _options = options.Value;
     }
 
-    public async Task<LlmResponse> CompleteAsync(
-        LlmRequest request,
+    public async Task<LlmResponseDto> CompleteAsync(
+        LlmRequestDto request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -93,7 +94,7 @@ public sealed class OpenAiLlmClient : ILlmClient
                     "The LLM provider returned an invalid response.");
             }
 
-            return new LlmResponse(content);
+            return new LlmResponseDto(content);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

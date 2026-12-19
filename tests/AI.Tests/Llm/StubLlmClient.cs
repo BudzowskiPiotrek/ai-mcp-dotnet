@@ -1,18 +1,19 @@
+using AI.Application.Llm.Dto;
 using AI.Application.Llm;
 
 namespace AI.Tests.Llm;
 
 public sealed class StubLlmClient : ILlmClient
 {
-    private readonly Func<LlmRequest, CancellationToken, Task<LlmResponse>> _handler;
+    private readonly Func<LlmRequestDto, CancellationToken, Task<LlmResponseDto>> _handler;
 
-    public StubLlmClient(Func<LlmRequest, CancellationToken, Task<LlmResponse>> handler)
+    public StubLlmClient(Func<LlmRequestDto, CancellationToken, Task<LlmResponseDto>> handler)
     {
         _handler = handler;
     }
 
-    public Task<LlmResponse> CompleteAsync(
-        LlmRequest request,
+    public Task<LlmResponseDto> CompleteAsync(
+        LlmRequestDto request,
         CancellationToken cancellationToken = default)
     {
         return _handler(request, cancellationToken);

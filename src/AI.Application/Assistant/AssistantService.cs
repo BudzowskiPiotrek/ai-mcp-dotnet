@@ -1,3 +1,5 @@
+using AI.Application.Llm.Dto;
+using AI.Application.Assistant.Dto;
 using AI.Application.Conversations;
 using AI.Application.Llm;
 using AI.Domain.Conversations;
@@ -20,7 +22,7 @@ public sealed class AssistantService
         _llmClient = llmClient;
     }
 
-    public async Task<AssistantResponse?> QueryAsync(
+    public async Task<AssistantResponseDto?> QueryAsync(
         Guid conversationId,
         string prompt,
         string userId,
@@ -47,7 +49,7 @@ public sealed class AssistantService
                 $"Prompt cannot exceed {Message.ContentMaxLength} characters.");
         }
 
-        var request = new LlmRequest(
+        var request = new LlmRequestDto(
             BuildPrompt(conversation, normalizedPrompt),
             SystemPrompt);
 
@@ -70,7 +72,7 @@ public sealed class AssistantService
 
         await _repository.UpdateAsync(conversation, cancellationToken);
 
-        return new AssistantResponse(
+        return new AssistantResponseDto(
             conversation.Id,
             assistantMessage.Content,
             assistantMessage.CreatedAt);

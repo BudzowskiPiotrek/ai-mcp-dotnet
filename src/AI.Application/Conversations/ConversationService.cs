@@ -1,3 +1,4 @@
+using AI.Application.Conversations.Dto;
 using AI.Domain.Conversations;
 
 namespace AI.Application.Conversations;

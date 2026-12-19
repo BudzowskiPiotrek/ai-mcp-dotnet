@@ -1,6 +1,8 @@
+using AI.Application.Llm.Dto;
+
 namespace AI.Application.Llm;
 
 public interface ILlmClient
 {
-    Task<LlmResponse> CompleteAsync(LlmRequest request, CancellationToken cancellationToken = default);
+    Task<LlmResponseDto> CompleteAsync(LlmRequestDto request, CancellationToken cancellationToken = default);
 }

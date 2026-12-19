@@ -1,3 +1,4 @@
+using AI.Application.Vectors.Dto;
 using AI.Application.Vectors;
 using AI.Infrastructure.Persistence;
 using AI.Infrastructure.Vectors;
@@ -83,13 +84,13 @@ public class PostgresVectorStoreIntegrationTests
         var middleId = Guid.NewGuid();
         var farthestId = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecord(nearestId, UnitVector(0), new Dictionary<string, string> { ["label"] = "nearest" }));
-        await store.UpsertAsync(new VectorRecord(middleId, MixedVector(0, 0.8f, 1, 0.6f), new Dictionary<string, string> { ["label"] = "middle" }));
-        await store.UpsertAsync(new VectorRecord(farthestId, UnitVector(1), new Dictionary<string, string> { ["label"] = "farthest" }));
+        await store.UpsertAsync(new VectorRecordDto(nearestId, UnitVector(0), new Dictionary<string, string> { ["label"] = "nearest" }));
+        await store.UpsertAsync(new VectorRecordDto(middleId, MixedVector(0, 0.8f, 1, 0.6f), new Dictionary<string, string> { ["label"] = "middle" }));
+        await store.UpsertAsync(new VectorRecordDto(farthestId, UnitVector(1), new Dictionary<string, string> { ["label"] = "farthest" }));
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var results = await store.SearchAsync(new VectorSearchQuery(UnitVector(0), Limit: 3));
-        var limited = await store.SearchAsync(new VectorSearchQuery(UnitVector(0), Limit: 1));
+        var results = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0), Limit: 3));
+        var limited = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0), Limit: 1));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(new[] { nearestId, middleId, farthestId }, results.Select(result => result.Id));
@@ -111,19 +112,19 @@ public class PostgresVectorStoreIntegrationTests
         var store = await CreateStoreAsync();
         var id = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecord(
+        await store.UpsertAsync(new VectorRecordDto(
             id,
             UnitVector(0),
             new Dictionary<string, string> { ["kind"] = "old", ["version"] = "1" }));
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        await store.UpsertAsync(new VectorRecord(
+        await store.UpsertAsync(new VectorRecordDto(
             id,
             UnitVector(1),
             new Dictionary<string, string> { ["kind"] = "new", ["version"] = "2" }));
 
-        var results = await store.SearchAsync(new VectorSearchQuery(UnitVector(1)));
-        var oldFilterResults = await store.SearchAsync(new VectorSearchQuery(
+        var results = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(1)));
+        var oldFilterResults = await store.SearchAsync(new VectorSearchQueryDto(
             UnitVector(1),
             MetadataFilters: new Dictionary<string, string> { ["kind"] = "old" }));
 
@@ -146,28 +147,28 @@ public class PostgresVectorStoreIntegrationTests
         var betaDocumentId = Guid.NewGuid();
         var alphaNoteId = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecord(
+        await store.UpsertAsync(new VectorRecordDto(
             alphaDocumentId,
             UnitVector(0),
             new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
-        await store.UpsertAsync(new VectorRecord(
+        await store.UpsertAsync(new VectorRecordDto(
             betaDocumentId,
             UnitVector(1),
             new Dictionary<string, string> { ["tenant"] = "beta", ["kind"] = "doc" }));
-        await store.UpsertAsync(new VectorRecord(
+        await store.UpsertAsync(new VectorRecordDto(
             alphaNoteId,
             MixedVector(0, 0.6f, 1, 0.8f),
             new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "note" }));
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var all = await store.SearchAsync(new VectorSearchQuery(UnitVector(0)));
-        var byTenant = await store.SearchAsync(new VectorSearchQuery(
+        var all = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0)));
+        var byTenant = await store.SearchAsync(new VectorSearchQueryDto(
             UnitVector(0),
             MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha" }));
-        var byTenantAndKind = await store.SearchAsync(new VectorSearchQuery(
+        var byTenantAndKind = await store.SearchAsync(new VectorSearchQueryDto(
             UnitVector(0),
             MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
-        var noMatch = await store.SearchAsync(new VectorSearchQuery(
+        var noMatch = await store.SearchAsync(new VectorSearchQueryDto(
             UnitVector(0),
             MetadataFilters: new Dictionary<string, string> { ["tenant"] = "gamma" }));
 

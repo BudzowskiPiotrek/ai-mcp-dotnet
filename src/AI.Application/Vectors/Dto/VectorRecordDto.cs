@@ -1,6 +1,6 @@
-namespace AI.Application.Vectors;
+namespace AI.Application.Vectors.Dto;
 
-public sealed record VectorRecord(
+public sealed record VectorRecordDto(
     Guid Id,
     IReadOnlyList<float> Vector,
     IReadOnlyDictionary<string, string>? Metadata = null);

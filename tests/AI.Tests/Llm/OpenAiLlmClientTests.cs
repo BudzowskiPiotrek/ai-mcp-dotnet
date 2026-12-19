@@ -1,3 +1,4 @@
+using AI.Application.Llm.Dto;
 using System.Net;
 using System.Text.Json;
 using AI.Application.Llm;
@@ -41,7 +42,7 @@ public class OpenAiLlmClientTests
         var client = CreateClient(handler);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await client.CompleteAsync(new LlmRequest("Hola", "Responde en español"));
+        var response = await client.CompleteAsync(new LlmRequestDto("Hola", "Responde en español"));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal("Hola desde OpenAI", response.Content);
@@ -76,7 +77,7 @@ public class OpenAiLlmClientTests
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<LlmException>(() =>
-            client.CompleteAsync(new LlmRequest("Hola")));
+            client.CompleteAsync(new LlmRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(LlmFailure.NotConfigured, exception.Failure);
@@ -95,7 +96,7 @@ public class OpenAiLlmClientTests
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<LlmException>(() =>
-            client.CompleteAsync(new LlmRequest("Hola")));
+            client.CompleteAsync(new LlmRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(LlmFailure.ProviderError, exception.Failure);
@@ -116,7 +117,7 @@ public class OpenAiLlmClientTests
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<LlmException>(() =>
-            client.CompleteAsync(new LlmRequest("Hola")));
+            client.CompleteAsync(new LlmRequestDto("Hola")));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(LlmFailure.Timeout, exception.Failure);
@@ -135,6 +136,6 @@ public class OpenAiLlmClientTests
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.CompleteAsync(new LlmRequest("Hola"), cancellation.Token));
+            client.CompleteAsync(new LlmRequestDto("Hola"), cancellation.Token));
     }
 }

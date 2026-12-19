@@ -1,16 +1,17 @@
+using AI.Application.Llm.Dto;
 using AI.Application.Llm;
 
 namespace AI.Tests.Llm;
 
 public sealed class FakeLlmClient : ILlmClient
 {
-    public LlmRequest? LastRequest { get; private set; }
+    public LlmRequestDto? LastRequest { get; private set; }
 
-    public Task<LlmResponse> CompleteAsync(LlmRequest request, CancellationToken cancellationToken = default)
+    public Task<LlmResponseDto> CompleteAsync(LlmRequestDto request, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         LastRequest = request;
 
-        return Task.FromResult(new LlmResponse($"Response to: {request.Prompt}"));
+        return Task.FromResult(new LlmResponseDto($"Response to: {request.Prompt}"));
     }
 }

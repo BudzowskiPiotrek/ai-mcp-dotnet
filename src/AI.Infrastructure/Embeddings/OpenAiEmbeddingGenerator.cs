@@ -1,3 +1,4 @@
+using AI.Application.Embeddings.Dto;
 using AI.Application.Embeddings;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Headers;
@@ -19,8 +20,8 @@ public sealed class OpenAiEmbeddingGenerator : IEmbeddingGenerator
         _options = options.Value;
     }
 
-    public async Task<EmbeddingResponse> GenerateAsync(
-        EmbeddingRequest request,
+    public async Task<EmbeddingResponseDto> GenerateAsync(
+        EmbeddingRequestDto request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -81,7 +82,7 @@ public sealed class OpenAiEmbeddingGenerator : IEmbeddingGenerator
                     "The embedding provider returned an invalid response.");
             }
 
-            return new EmbeddingResponse(vector);
+            return new EmbeddingResponseDto(vector);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

@@ -1,6 +1,6 @@
 using AI.Domain.Conversations;
 
-namespace AI.Application.Conversations;
+namespace AI.Application.Conversations.Dto;
 
 public sealed record MessageDto(
     Guid Id,

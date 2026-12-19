@@ -1,3 +1,4 @@
+using AI.Application.Conversations.Dto;
 using AI.Api.Authentication;
 using AI.Api.Authorization;
 using AI.Api.Contracts.Conversations;

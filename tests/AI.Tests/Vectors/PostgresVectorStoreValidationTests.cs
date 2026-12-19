@@ -1,3 +1,4 @@
+using AI.Application.Vectors.Dto;
 using AI.Application.Vectors;
 using AI.Infrastructure.Persistence;
 using AI.Infrastructure.Vectors;
@@ -29,7 +30,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var record = new VectorRecord(Guid.NewGuid(), [1f, 0f]);
+        var record = new VectorRecordDto(Guid.NewGuid(), [1f, 0f]);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<VectorStoreException>(() => store.UpsertAsync(record));
@@ -44,7 +45,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var record = new VectorRecord(Guid.NewGuid(), []);
+        var record = new VectorRecordDto(Guid.NewGuid(), []);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<VectorStoreException>(() => store.UpsertAsync(record));
@@ -61,7 +62,7 @@ public class PostgresVectorStoreValidationTests
         var store = new PostgresVectorStore(context);
         var vector = UnitVector(0);
         vector[0] = float.NaN;
-        var record = new VectorRecord(Guid.NewGuid(), vector);
+        var record = new VectorRecordDto(Guid.NewGuid(), vector);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<VectorStoreException>(() => store.UpsertAsync(record));
@@ -76,7 +77,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var record = new VectorRecord(
+        var record = new VectorRecordDto(
             Guid.NewGuid(),
             UnitVector(0),
             new Dictionary<string, string> { [""] = "value" });
@@ -96,7 +97,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var query = new VectorSearchQuery(UnitVector(0), limit);
+        var query = new VectorSearchQueryDto(UnitVector(0), limit);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<VectorStoreException>(() => store.SearchAsync(query));
@@ -111,7 +112,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var query = new VectorSearchQuery([1f, 0f, 0f]);
+        var query = new VectorSearchQueryDto([1f, 0f, 0f]);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var exception = await Assert.ThrowsAsync<VectorStoreException>(() => store.SearchAsync(query));
@@ -126,7 +127,7 @@ public class PostgresVectorStoreValidationTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var context = CreateContext();
         var store = new PostgresVectorStore(context);
-        var query = new VectorSearchQuery(
+        var query = new VectorSearchQueryDto(
             UnitVector(0),
             MetadataFilters: new Dictionary<string, string> { [" "] = "value" });
 
