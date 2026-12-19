@@ -2,7 +2,7 @@ using AI.Domain.Conversations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AI.Infrastructure.Persistence;
+namespace AI.Infrastructure.Persistence.Configurations;
 
 public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
 {

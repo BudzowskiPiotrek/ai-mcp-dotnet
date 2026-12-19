@@ -1,7 +1,8 @@
 using AI.Domain.Conversations;
+using AI.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
-namespace AI.Infrastructure.Persistence;
+namespace AI.Infrastructure.Persistence.Context;
 
 public sealed class ConversationDbContext : DbContext
 {

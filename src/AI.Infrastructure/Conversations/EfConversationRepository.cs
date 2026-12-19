@@ -1,6 +1,6 @@
 using AI.Application.Conversations;
 using AI.Domain.Conversations;
-using AI.Infrastructure.Persistence;
+using AI.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
 namespace AI.Infrastructure.Conversations;

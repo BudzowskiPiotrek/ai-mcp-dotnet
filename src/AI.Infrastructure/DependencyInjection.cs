@@ -6,6 +6,7 @@ using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Embeddings;
 using AI.Infrastructure.Llm;
 using AI.Infrastructure.Persistence;
+using AI.Infrastructure.Persistence.Context;
 using AI.Infrastructure.Vectors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

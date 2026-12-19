@@ -4,7 +4,7 @@ using System.Data.Common;
 using System.Globalization;
 using System.Text.Json;
 using AI.Application.Vectors;
-using AI.Infrastructure.Persistence;
+using AI.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
 namespace AI.Infrastructure.Vectors;

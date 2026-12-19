@@ -1,6 +1,6 @@
 using AI.Application.Vectors.Dto;
 using AI.Application.Vectors;
-using AI.Infrastructure.Persistence;
+using AI.Infrastructure.Persistence.Context;
 using AI.Infrastructure.Vectors;
 using Microsoft.EntityFrameworkCore;
 
