@@ -1,10 +1,12 @@
 using AI.Application.Conversations;
 using AI.Application.Embeddings;
 using AI.Application.Llm;
+using AI.Application.Vectors;
 using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Embeddings;
 using AI.Infrastructure.Llm;
 using AI.Infrastructure.Persistence;
+using AI.Infrastructure.Vectors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +36,9 @@ public static class DependencyInjection
 
         // Conversation services ----------------------------------------------------------------
         services.AddScoped<IConversationRepository, EfConversationRepository>();
+
+        // Vector storage -----------------------------------------------------------------------
+        services.AddScoped<IVectorStore, PostgresVectorStore>();
 
         // LLM services -------------------------------------------------------------------------
         services.AddOptions<LlmClientOptions>()

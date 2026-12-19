@@ -16,10 +16,11 @@ Early-stage project. It currently includes:
 - PostgreSQL conversation persistence with per-user ownership (EF Core, migrations are manual).
 - OpenAI LLM integration and `POST /api/v1/assistant/query` (requires external `Llm:ApiKey`).
 - OpenAI embedding generation (`text-embedding-3-small`, requires external `Embeddings:ApiKey`), currently without an HTTP endpoint.
+- Vector storage and cosine similarity search on PostgreSQL with `pgvector` (`IVectorStore` / `PostgresVectorStore`), currently without an HTTP endpoint.
 - Unit and integration tests.
 - Continuous integration with GitHub Actions.
 
-There is no vector storage, RAG, or MCP integration yet.
+There is no RAG or MCP integration yet.
 
 ## Stack
 
@@ -27,6 +28,7 @@ There is no vector storage, RAG, or MCP integration yet.
 - ASP.NET Core
 - Layered architecture: `Api`, `Application`, `Domain`, and `Infrastructure`
 - PostgreSQL with EF Core (`Npgsql.EntityFrameworkCore.PostgreSQL`)
+- PostgreSQL `pgvector` extension for vector storage (migration `AddVectorStore`)
 - xUnit
 
 ## Run
@@ -68,6 +70,12 @@ Assistant endpoint: `POST /api/v1/assistant/query` with `ConversationId` and `Pr
 dotnet test AI.slnx -c Release
 ```
 
+The three PostgreSQL/`pgvector` vector store integration tests are skipped unless `AI_TEST_POSTGRES` points to a disposable database where migrations can run:
+
+```bash
+AI_TEST_POSTGRES="Host=localhost;Port=5432;Database=ai_test;Username=<user>;Password=<password>" dotnet test AI.slnx -c Release
+```
+
 ## Structure
 
 ```text
@@ -82,4 +90,4 @@ tests/
 
 ## Limitations
 
-Conversations are stored in PostgreSQL, schema migrations are manual. Vector storage (`pgvector`), RAG, and MCP are not implemented yet.
+Conversations are stored in PostgreSQL, schema migrations are manual, and the vector store requires the PostgreSQL `pgvector` extension (enabled by the `AddVectorStore` migration). The vector dimension is fixed at 1536. RAG and MCP are not implemented yet.
