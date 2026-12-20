@@ -1,0 +1,15 @@
+Guía genérica del servicio
+
+Este documento es un ejemplo independiente para probar la ingesta documental.
+Describe el proceso de configuración, el uso básico del servicio y las recomendaciones
+de operación para cualquier aplicación consumidora.
+
+Primera sección: configuración
+
+La configuración se proporciona mediante variables de entorno y archivos de ajustes.
+Los valores sensibles nunca deben incluirse en el repositorio.
+
+Segunda sección: operación
+
+Las consultas se realizan mediante HTTP y requieren autenticación del consumidor.
+Los documentos se dividen en fragmentos y se almacenan con metadatos para su recuperación.
