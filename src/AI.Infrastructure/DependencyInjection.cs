@@ -2,6 +2,7 @@ using AI.Application.Conversations;
 using AI.Application.Documents;
 using AI.Application.Embeddings;
 using AI.Application.Llm;
+using AI.Application.Rag;
 using AI.Application.Vectors;
 using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Documents;
@@ -9,6 +10,7 @@ using AI.Infrastructure.Embeddings;
 using AI.Infrastructure.Llm;
 using AI.Infrastructure.Persistence;
 using AI.Infrastructure.Persistence.Context;
+using AI.Infrastructure.Rag;
 using AI.Infrastructure.Vectors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +44,14 @@ public static class DependencyInjection
 
         // Vector storage -----------------------------------------------------------------------
         services.AddScoped<IVectorStore, PostgresVectorStore>();
+
+        // RAG ----------------------------------------------------------------------------------
+        services.AddOptions<RagOptions>()
+                .Bind(configuration.GetSection(RagOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<RagOptions>, RagOptionsValidator>();
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<RagOptions>>().Value);
 
         // Document ingestion -------------------------------------------------------------------
         services.AddOptions<DocumentExtractionOptions>()
