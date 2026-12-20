@@ -10,11 +10,11 @@ namespace AI.Infrastructure.Llm;
 public sealed class OpenAiLlmClient : ILlmClient
 {
     private readonly HttpClient _httpClient;
-    private readonly LlmClientOptions _options;
+    private readonly OpenAiLlmOptions _options;
 
     public OpenAiLlmClient(
         HttpClient httpClient,
-        IOptions<LlmClientOptions> options)
+        IOptions<OpenAiLlmOptions> options)
     {
         _httpClient = httpClient;
         _options = options.Value;

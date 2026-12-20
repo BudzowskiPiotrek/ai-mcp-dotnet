@@ -42,11 +42,11 @@ public static class DependencyInjection
         services.AddScoped<IVectorStore, PostgresVectorStore>();
 
         // LLM services -------------------------------------------------------------------------
-        services.AddOptions<LlmClientOptions>()
-                .Bind(configuration.GetSection(LlmClientOptions.SectionName))
+        services.AddOptions<OpenAiLlmOptions>()
+                .Bind(configuration.GetSection(OpenAiLlmOptions.SectionName))
                 .ValidateOnStart();
 
-        services.AddSingleton<IValidateOptions<LlmClientOptions>, LlmClientOptionsValidator>();
+        services.AddSingleton<IValidateOptions<OpenAiLlmOptions>, OpenAiLlmOptionsValidator>();
         services.AddSingleton<ILlmClient, OpenAiLlmClient>();
 
         // Embedding services -------------------------------------------------------------------

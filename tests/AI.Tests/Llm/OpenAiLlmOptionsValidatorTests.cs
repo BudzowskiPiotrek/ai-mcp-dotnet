@@ -2,15 +2,15 @@ using AI.Infrastructure.Llm;
 
 namespace AI.Tests.Llm;
 
-public class LlmClientOptionsValidatorTests
+public class OpenAiLlmOptionsValidatorTests
 {
-    private readonly LlmClientOptionsValidator _validator = new();
+    private readonly OpenAiLlmOptionsValidator _validator = new();
 
     [Fact]
     public void Validate_DefaultOptions_Succeeds()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var options = new LlmClientOptions();
+        var options = new OpenAiLlmOptions();
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = _validator.Validate(null, options);
@@ -25,7 +25,7 @@ public class LlmClientOptionsValidatorTests
     public void Validate_TimeoutOutOfRange_Fails(int timeoutSeconds)
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var options = new LlmClientOptions { TimeoutSeconds = timeoutSeconds };
+        var options = new OpenAiLlmOptions { TimeoutSeconds = timeoutSeconds };
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = _validator.Validate(null, options);
@@ -41,7 +41,7 @@ public class LlmClientOptionsValidatorTests
     public void Validate_MaxOutputTokensOutOfRange_Fails(int maxOutputTokens)
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var options = new LlmClientOptions { MaxOutputTokens = maxOutputTokens };
+        var options = new OpenAiLlmOptions { MaxOutputTokens = maxOutputTokens };
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = _validator.Validate(null, options);
@@ -55,7 +55,7 @@ public class LlmClientOptionsValidatorTests
     public void Validate_InvalidBaseUrl_Fails()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var options = new LlmClientOptions { BaseUrl = "not-a-url" };
+        var options = new OpenAiLlmOptions { BaseUrl = "not-a-url" };
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = _validator.Validate(null, options);
@@ -69,7 +69,7 @@ public class LlmClientOptionsValidatorTests
     public void Validate_EmptyModel_Fails()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var options = new LlmClientOptions { Model = "   " };
+        var options = new OpenAiLlmOptions { Model = "   " };
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = _validator.Validate(null, options);

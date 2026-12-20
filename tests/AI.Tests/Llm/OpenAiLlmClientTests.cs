@@ -14,7 +14,7 @@ public class OpenAiLlmClientTests
         string apiKey = "test-openai-key",
         int timeoutSeconds = 60)
     {
-        var options = Options.Create(new LlmClientOptions
+        var options = Options.Create(new OpenAiLlmOptions
         {
             BaseUrl = "https://api.openai.test/v1/",
             Model = "gpt-4o-mini",

@@ -1,6 +1,6 @@
 namespace AI.Infrastructure.Llm;
 
-public sealed class LlmClientOptions
+public sealed class OpenAiLlmOptions
 {
     public const string SectionName = "Llm";
 
