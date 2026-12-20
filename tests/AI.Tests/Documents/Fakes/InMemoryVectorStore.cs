@@ -28,7 +28,8 @@ public sealed class InMemoryVectorStore : IVectorStore
             .Select(record => new VectorSearchResultDto(
                 record.Id,
                 Cosine(query.Vector, record.Vector),
-                record.Metadata ?? new Dictionary<string, string>()))
+                record.Metadata ?? new Dictionary<string, string>(),
+                record.Content))
             .OrderByDescending(result => result.Similarity)
             .Take(query.Limit)
             .ToArray();

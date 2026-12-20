@@ -28,10 +28,7 @@ public class PostgresVectorStoreIntegrationTests
         var connectionString = Environment.GetEnvironmentVariable(PostgresFactAttribute.ConnectionStringVariable)
                                ?? throw new InvalidOperationException("PostgreSQL test connection string is missing.");
 
-        var context = new ConversationDbContext(
-            new DbContextOptionsBuilder<ConversationDbContext>()
-                .UseNpgsql(connectionString)
-                .Options);
+        var context = new ConversationDbContext(new DbContextOptionsBuilder<ConversationDbContext>().UseNpgsql(connectionString).Options);
 
         await MigrationLock.WaitAsync();
 
@@ -83,7 +80,7 @@ public class PostgresVectorStoreIntegrationTests
         var middleId = Guid.NewGuid();
         var farthestId = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecordDto(nearestId, UnitVector(0), new Dictionary<string, string> { ["label"] = "nearest" }));
+        await store.UpsertAsync(new VectorRecordDto(nearestId, UnitVector(0), new Dictionary<string, string> { ["label"] = "nearest" }, "nearest content"));
         await store.UpsertAsync(new VectorRecordDto(middleId, MixedVector(0, 0.8f, 1, 0.6f), new Dictionary<string, string> { ["label"] = "middle" }));
         await store.UpsertAsync(new VectorRecordDto(farthestId, UnitVector(1), new Dictionary<string, string> { ["label"] = "farthest" }));
 
@@ -97,7 +94,9 @@ public class PostgresVectorStoreIntegrationTests
         Assert.InRange(results[1].Similarity, 0.7999, 0.8001);
         Assert.InRange(results[2].Similarity, -0.0001, 0.0001);
         Assert.Equal("nearest", results[0].Metadata["label"]);
+        Assert.Equal("nearest content", results[0].Content);
         Assert.Equal("middle", results[1].Metadata["label"]);
+        Assert.Null(results[1].Content);
         Assert.Equal("farthest", results[2].Metadata["label"]);
 
         var single = Assert.Single(limited);
@@ -111,21 +110,13 @@ public class PostgresVectorStoreIntegrationTests
         var store = await CreateStoreAsync();
         var id = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecordDto(
-            id,
-            UnitVector(0),
-            new Dictionary<string, string> { ["kind"] = "old", ["version"] = "1" }));
+        await store.UpsertAsync(new VectorRecordDto(id, UnitVector(0), new Dictionary<string, string> { ["kind"] = "old", ["version"] = "1" }, "old content"));
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        await store.UpsertAsync(new VectorRecordDto(
-            id,
-            UnitVector(1),
-            new Dictionary<string, string> { ["kind"] = "new", ["version"] = "2" }));
+        await store.UpsertAsync(new VectorRecordDto(id, UnitVector(1), new Dictionary<string, string> { ["kind"] = "new", ["version"] = "2" }, "new content"));
 
         var results = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(1)));
-        var oldFilterResults = await store.SearchAsync(new VectorSearchQueryDto(
-            UnitVector(1),
-            MetadataFilters: new Dictionary<string, string> { ["kind"] = "old" }));
+        var oldFilterResults = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(1), MetadataFilters: new Dictionary<string, string> { ["kind"] = "old" }));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         var result = Assert.Single(results);
@@ -133,6 +124,7 @@ public class PostgresVectorStoreIntegrationTests
         Assert.InRange(result.Similarity, 0.9999, 1.0001);
         Assert.Equal("new", result.Metadata["kind"]);
         Assert.Equal("2", result.Metadata["version"]);
+        Assert.Equal("new content", result.Content);
         Assert.Equal(2, result.Metadata.Count);
         Assert.Empty(oldFilterResults);
     }
@@ -146,30 +138,15 @@ public class PostgresVectorStoreIntegrationTests
         var betaDocumentId = Guid.NewGuid();
         var alphaNoteId = Guid.NewGuid();
 
-        await store.UpsertAsync(new VectorRecordDto(
-            alphaDocumentId,
-            UnitVector(0),
-            new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
-        await store.UpsertAsync(new VectorRecordDto(
-            betaDocumentId,
-            UnitVector(1),
-            new Dictionary<string, string> { ["tenant"] = "beta", ["kind"] = "doc" }));
-        await store.UpsertAsync(new VectorRecordDto(
-            alphaNoteId,
-            MixedVector(0, 0.6f, 1, 0.8f),
-            new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "note" }));
+        await store.UpsertAsync(new VectorRecordDto(alphaDocumentId, UnitVector(0), new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
+        await store.UpsertAsync(new VectorRecordDto(betaDocumentId, UnitVector(1), new Dictionary<string, string> { ["tenant"] = "beta", ["kind"] = "doc" }));
+        await store.UpsertAsync(new VectorRecordDto(alphaNoteId, MixedVector(0, 0.6f, 1, 0.8f), new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "note" }));
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var all = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0)));
-        var byTenant = await store.SearchAsync(new VectorSearchQueryDto(
-            UnitVector(0),
-            MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha" }));
-        var byTenantAndKind = await store.SearchAsync(new VectorSearchQueryDto(
-            UnitVector(0),
-            MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
-        var noMatch = await store.SearchAsync(new VectorSearchQueryDto(
-            UnitVector(0),
-            MetadataFilters: new Dictionary<string, string> { ["tenant"] = "gamma" }));
+        var byTenant = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0), MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha" }));
+        var byTenantAndKind = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0), MetadataFilters: new Dictionary<string, string> { ["tenant"] = "alpha", ["kind"] = "doc" }));
+        var noMatch = await store.SearchAsync(new VectorSearchQueryDto(UnitVector(0), MetadataFilters: new Dictionary<string, string> { ["tenant"] = "gamma" }));
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(3, all.Count);

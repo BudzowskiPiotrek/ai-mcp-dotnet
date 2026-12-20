@@ -106,7 +106,7 @@ public sealed class DocumentIngestionService
                 index,
                 chunkTexts.Count);
 
-            records.Add(new VectorRecordDto(id, embedding.Vector, chunkMetadata));
+            records.Add(new VectorRecordDto(id, embedding.Vector, chunkMetadata, text));
             chunks.Add(new DocumentChunkDto(id, index, text, text.Length));
         }
 

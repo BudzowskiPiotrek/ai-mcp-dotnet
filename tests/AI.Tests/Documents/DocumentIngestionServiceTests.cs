@@ -74,6 +74,7 @@ public class DocumentIngestionServiceTests
             Assert.Equal(index, chunk.Index);
             Assert.Equal(chunk.Text.Length, chunk.Length);
             Assert.Equal(embeddings.Inputs[index], chunk.Text);
+            Assert.Equal(chunk.Text, record.Content);
             Assert.Equal(chunk.Id, DocumentIngestionService.CreateChunkId(_documentId, index));
             Assert.Equal(_documentId.ToString("D"), record.Metadata![DocumentIngestionService.DocumentIdMetadataKey]);
             Assert.Equal("generic.txt", record.Metadata[DocumentIngestionService.FileNameMetadataKey]);

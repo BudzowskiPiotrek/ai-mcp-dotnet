@@ -19,18 +19,20 @@ public sealed class PostgresVectorStore : IVectorStore
         new Dictionary<string, string>();
 
     private const string UpsertSql = """
-        INSERT INTO vectors (id, embedding, metadata, created_at)
-        VALUES (@id, CAST(@embedding AS vector), CAST(@metadata AS jsonb), @created_at)
+        INSERT INTO vectors (id, embedding, metadata, content, created_at)
+        VALUES (@id, CAST(@embedding AS vector), CAST(@metadata AS jsonb), @content, @created_at)
         ON CONFLICT (id) DO UPDATE
         SET embedding = EXCLUDED.embedding,
             metadata = EXCLUDED.metadata,
+            content = EXCLUDED.content,
             created_at = EXCLUDED.created_at;
         """;
 
     private const string SearchSql = """
         SELECT id,
                1 - (embedding <=> CAST(@embedding AS vector)) AS similarity,
-               metadata::text
+               metadata::text,
+               content
         FROM vectors
         """;
 
@@ -64,6 +66,7 @@ public sealed class PostgresVectorStore : IVectorStore
             AddParameter(command, "@id", record.Id);
             AddParameter(command, "@embedding", FormatVector(record.Vector));
             AddParameter(command, "@metadata", SerializeMetadata(record.Metadata));
+            AddParameter(command, "@content", record.Content is null ? DBNull.Value : record.Content);
             AddParameter(command, "@created_at", DateTimeOffset.UtcNow);
 
             await command.ExecuteNonQueryAsync(cancellationToken);
@@ -125,11 +128,13 @@ public sealed class PostgresVectorStore : IVectorStore
             {
                 var metadata = JsonSerializer.Deserialize<Dictionary<string, string>>(reader.GetString(2))
                                ?? new Dictionary<string, string>();
+                var content = reader.IsDBNull(3) ? null : reader.GetString(3);
 
                 results.Add(new VectorSearchResultDto(
                     reader.GetGuid(0),
                     reader.GetDouble(1),
-                    metadata));
+                    metadata,
+                    content));
             }
 
             return results;
