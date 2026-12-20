@@ -11,22 +11,22 @@ public sealed class OpenAiLlmOptionsValidator : IValidateOptions<OpenAiLlmOption
         if (!Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseUri) ||
             (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
         {
-            failures.Add("Llm:BaseUrl must be an absolute HTTP or HTTPS URL.");
+            failures.Add("Llm:OpenAi:BaseUrl must be an absolute HTTP or HTTPS URL.");
         }
 
         if (string.IsNullOrWhiteSpace(options.Model))
         {
-            failures.Add("Llm:Model is required.");
+            failures.Add("Llm:OpenAi:Model is required.");
         }
 
         if (options.TimeoutSeconds is < 1 or > 300)
         {
-            failures.Add("Llm:TimeoutSeconds must be between 1 and 300.");
+            failures.Add("Llm:OpenAi:TimeoutSeconds must be between 1 and 300.");
         }
 
         if (options.MaxOutputTokens is < 1 or > 100_000)
         {
-            failures.Add("Llm:MaxOutputTokens must be between 1 and 100000.");
+            failures.Add("Llm:OpenAi:MaxOutputTokens must be between 1 and 100000.");
         }
 
         return failures.Count == 0

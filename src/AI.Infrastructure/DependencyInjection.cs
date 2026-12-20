@@ -42,12 +42,37 @@ public static class DependencyInjection
         services.AddScoped<IVectorStore, PostgresVectorStore>();
 
         // LLM services -------------------------------------------------------------------------
-        services.AddOptions<OpenAiLlmOptions>()
-                .Bind(configuration.GetSection(OpenAiLlmOptions.SectionName))
-                .ValidateOnStart();
+        var provider = configuration["Llm:Provider"];
 
-        services.AddSingleton<IValidateOptions<OpenAiLlmOptions>, OpenAiLlmOptionsValidator>();
-        services.AddSingleton<ILlmClient, OpenAiLlmClient>();
+        if (string.IsNullOrWhiteSpace(provider))
+        {
+            provider = "OpenAI";
+        }
+
+        switch (provider.Trim().ToLowerInvariant())
+        {
+            case "openai":
+                services.AddOptions<OpenAiLlmOptions>()
+                        .Bind(configuration.GetSection(OpenAiLlmOptions.SectionName))
+                        .ValidateOnStart();
+
+                services.AddSingleton<IValidateOptions<OpenAiLlmOptions>, OpenAiLlmOptionsValidator>();
+                services.AddSingleton<ILlmClient, OpenAiLlmClient>();
+                break;
+
+            case "google":
+                services.AddOptions<GoogleLlmOptions>()
+                        .Bind(configuration.GetSection(GoogleLlmOptions.SectionName))
+                        .ValidateOnStart();
+
+                services.AddSingleton<IValidateOptions<GoogleLlmOptions>, GoogleLlmOptionsValidator>();
+                services.AddSingleton<ILlmClient, GoogleLlmClient>();
+                break;
+
+            default:
+                throw new InvalidOperationException(
+                    "Llm:Provider must be 'OpenAI' or 'Google'.");
+        }
 
         // Embedding services -------------------------------------------------------------------
         services.AddOptions<EmbeddingClientOptions>()

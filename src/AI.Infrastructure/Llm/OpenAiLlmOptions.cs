@@ -2,7 +2,7 @@ namespace AI.Infrastructure.Llm;
 
 public sealed class OpenAiLlmOptions
 {
-    public const string SectionName = "Llm";
+    public const string SectionName = "Llm:OpenAi";
 
     public string BaseUrl { get; set; } = "https://api.openai.com/v1/";
 
