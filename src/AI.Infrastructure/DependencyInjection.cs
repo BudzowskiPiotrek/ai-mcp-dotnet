@@ -1,8 +1,10 @@
 using AI.Application.Conversations;
+using AI.Application.Documents;
 using AI.Application.Embeddings;
 using AI.Application.Llm;
 using AI.Application.Vectors;
 using AI.Infrastructure.Conversations;
+using AI.Infrastructure.Documents;
 using AI.Infrastructure.Embeddings;
 using AI.Infrastructure.Llm;
 using AI.Infrastructure.Persistence;
@@ -40,6 +42,14 @@ public static class DependencyInjection
 
         // Vector storage -----------------------------------------------------------------------
         services.AddScoped<IVectorStore, PostgresVectorStore>();
+
+        // Document ingestion -------------------------------------------------------------------
+        services.AddOptions<DocumentExtractionOptions>()
+                .Bind(configuration.GetSection(DocumentExtractionOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<DocumentExtractionOptions>, DocumentExtractionOptionsValidator>();
+        services.AddSingleton<IDocumentTextExtractor, PlainTextDocumentTextExtractor>();
 
         // LLM services -------------------------------------------------------------------------
         var provider = configuration["Llm:Provider"];
