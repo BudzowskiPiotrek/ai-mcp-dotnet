@@ -13,6 +13,7 @@ namespace AI.Application.Rag;
 
 public sealed class RagService
 {
+    #region Fields
     public const string NoContextAnswer = "No se dispone de documentación para responder a esta consulta.";
 
     public const int MaxQuestionLength = 8000;
@@ -27,7 +28,9 @@ public sealed class RagService
     private readonly IVectorStore _vectorStore;
     private readonly ILlmClient _llmClient;
     private readonly RagOptions _options;
+    #endregion
 
+    #region Constructors
     public RagService(
         IEmbeddingGenerator embeddingGenerator,
         IVectorStore vectorStore,
@@ -39,6 +42,21 @@ public sealed class RagService
         _llmClient = llmClient;
         _options = options ?? throw new ArgumentNullException(nameof(options));
     }
+    #endregion
+
+    #region Methods
+    public async Task<RagRetrievalDto> RetrieveAsync(
+        string question,
+        IReadOnlyDictionary<string, string>? metadataFilters = null,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedQuestion = ValidateQuestion(question);
+        var filters = CopyAndValidateFilters(metadataFilters);
+
+        var sources = await RetrieveCoreAsync(normalizedQuestion, filters, cancellationToken);
+
+        return new RagRetrievalDto(sources.Count > 0, sources);
+    }
 
     public async Task<RagAnswerDto> QueryAsync(
         string question,
@@ -48,25 +66,7 @@ public sealed class RagService
         var normalizedQuestion = ValidateQuestion(question);
         var filters = CopyAndValidateFilters(metadataFilters);
 
-        var queryEmbedding = await _embeddingGenerator.GenerateAsync(
-            new EmbeddingRequestDto(normalizedQuestion),
-            cancellationToken);
-
-        if (queryEmbedding is null || queryEmbedding.Vector is null || queryEmbedding.Vector.Count == 0)
-        {
-            throw new EmbeddingException(
-                EmbeddingFailure.InvalidResponse,
-                "The embedding provider returned an empty vector.");
-        }
-
-        var searchResults = await _vectorStore.SearchAsync(
-            new VectorSearchQueryDto(
-                queryEmbedding.Vector,
-                _options.TopK,
-                filters),
-            cancellationToken);
-
-        var sources = SelectSources(searchResults);
+        var sources = await RetrieveCoreAsync(normalizedQuestion, filters, cancellationToken);
 
         if (sources.Count == 0)
         {
@@ -85,6 +85,34 @@ public sealed class RagService
         }
 
         return new RagAnswerDto(llmResponse.Content, true, sources);
+    }
+    #endregion
+
+    #region Private Methods
+    private async Task<List<RagSourceDto>> RetrieveCoreAsync(
+        string normalizedQuestion,
+        IReadOnlyDictionary<string, string>? filters,
+        CancellationToken cancellationToken)
+    {
+        var queryEmbedding = await _embeddingGenerator.GenerateAsync(
+            new EmbeddingRequestDto(normalizedQuestion),
+            cancellationToken);
+
+        if (queryEmbedding is null || queryEmbedding.Vector is null || queryEmbedding.Vector.Count == 0)
+        {
+            throw new EmbeddingException(
+                EmbeddingFailure.InvalidResponse,
+                "The embedding provider returned an empty vector.");
+        }
+
+        var searchResults = await _vectorStore.SearchAsync(
+            new VectorSearchQueryDto(
+                queryEmbedding.Vector,
+                _options.TopK,
+                filters),
+            cancellationToken);
+
+        return SelectSources(searchResults);
     }
 
     private List<RagSourceDto> SelectSources(
@@ -165,7 +193,9 @@ public sealed class RagService
             chunkIndex,
             content);
     }
+    #endregion
 
+    #region Validation Helpers
     private static string ValidateQuestion(string question)
     {
         if (string.IsNullOrWhiteSpace(question))
@@ -223,7 +253,9 @@ public sealed class RagService
 
         return copy;
     }
+    #endregion
 
+    #region Metadata Helpers
     private static string? TryGetValue(
         IReadOnlyDictionary<string, string> metadata,
         string key)
@@ -252,4 +284,5 @@ public sealed class RagService
             ? parsed
             : null;
     }
+    #endregion
 }
