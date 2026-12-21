@@ -54,8 +54,9 @@ public sealed class AssistantService
             SystemPrompt);
 
         var llmResponse = await _llmClient.CompleteAsync(request, cancellationToken);
+        var answer = llmResponse?.Content;
 
-        if (string.IsNullOrWhiteSpace(llmResponse.Content))
+        if (string.IsNullOrWhiteSpace(answer))
         {
             throw new LlmException(
                 LlmFailure.InvalidResponse,
@@ -67,7 +68,7 @@ public sealed class AssistantService
         conversation.AddMessage(MessageRole.User, normalizedPrompt, now);
         var assistantMessage = conversation.AddMessage(
             MessageRole.Assistant,
-            llmResponse.Content,
+            answer,
             now);
 
         await _repository.UpdateAsync(conversation, cancellationToken);

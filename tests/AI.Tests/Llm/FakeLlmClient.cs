@@ -1,5 +1,5 @@
-using AI.Application.Llm.Dto;
 using AI.Application.Llm;
+using AI.Application.Llm.Dto;
 
 namespace AI.Tests.Llm;
 
@@ -12,6 +12,9 @@ public sealed class FakeLlmClient : ILlmClient
         cancellationToken.ThrowIfCancellationRequested();
         LastRequest = request;
 
-        return Task.FromResult(new LlmResponseDto($"Response to: {request.Prompt}"));
+        var prompt = request.Messages
+            .LastOrDefault(message => message.Role == LlmRole.User)?.Content ?? string.Empty;
+
+        return Task.FromResult(new LlmResponseDto($"Response to: {prompt}"));
     }
 }

@@ -74,17 +74,23 @@ public sealed class RagService
         }
 
         var llmResponse = await _llmClient.CompleteAsync(
-            new LlmRequestDto(BuildPrompt(normalizedQuestion, sources), SystemPrompt),
+            new LlmRequestDto(
+            [
+                new LlmMessageDto(LlmRole.System, SystemPrompt),
+                new LlmMessageDto(LlmRole.User, BuildPrompt(normalizedQuestion, sources))
+            ]),
             cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(llmResponse?.Content))
+        var answer = llmResponse?.Content;
+
+        if (string.IsNullOrWhiteSpace(answer))
         {
             throw new LlmException(
                 LlmFailure.InvalidResponse,
                 "The LLM provider returned an empty response.");
         }
 
-        return new RagAnswerDto(llmResponse.Content, true, sources);
+        return new RagAnswerDto(answer, true, sources);
     }
     #endregion
 

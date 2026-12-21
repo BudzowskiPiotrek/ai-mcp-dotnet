@@ -1,4 +1,5 @@
 using AI.Application.Documents;
+using AI.Application.Llm.Dto;
 using AI.Application.Rag;
 using AI.Application.Vectors.Dto;
 using AI.Tests.Documents.Fakes;
@@ -46,11 +47,26 @@ public class RagServiceTests
         Assert.Equal(1d, source.Similarity, 3);
         Assert.Equal("Contenido relevante.", source.Content);
 
-        Assert.NotNull(llm.LastRequest);
-        Assert.Contains("[1] Contenido relevante.", llm.LastRequest.Prompt);
-        Assert.DoesNotContain("Contenido irrelevante.", llm.LastRequest.Prompt);
-        Assert.DoesNotContain("Contenido de otro documento.", llm.LastRequest.Prompt);
-        Assert.NotNull(llm.LastRequest.SystemPrompt);
+        var request = Assert.IsType<LlmRequestDto>(llm.LastRequest);
+
+        Assert.Collection(
+            request.Messages,
+            message =>
+            {
+                Assert.Equal(LlmRole.System, message.Role);
+                Assert.False(string.IsNullOrWhiteSpace(message.Content));
+            },
+            message =>
+            {
+                Assert.Equal(LlmRole.User, message.Role);
+
+                var content = message.Content ?? string.Empty;
+
+                Assert.Contains("[1] Contenido relevante.", content);
+                Assert.DoesNotContain("Contenido irrelevante.", content);
+                Assert.DoesNotContain("Contenido de otro documento.", content);
+            });
+        Assert.Null(request.Tools);
     }
 
     [Fact]
