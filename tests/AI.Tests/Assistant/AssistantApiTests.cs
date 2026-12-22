@@ -1,6 +1,7 @@
 using AI.Application.Assistant.Dto;
 using AI.Application.Conversations.Dto;
 using AI.Application.Llm;
+using AI.Application.Llm.Dto;
 using AI.Tests.Infrastructure;
 using AI.Tests.Llm;
 using Microsoft.AspNetCore.Http;
@@ -42,6 +43,9 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         Assert.Equal(conversation.Id, result.ConversationId);
         Assert.Equal("Response to: Hello assistant", result.Answer);
         Assert.NotEqual(default, result.CreatedAt);
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("sources", body);
     }
 
     [Fact]
@@ -73,6 +77,34 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         var body = await response.Content.ReadAsStringAsync();
         var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
         Assert.Equal(StatusCodes.Status400BadRequest, problem?.Status);
+    }
+
+    [Fact]
+    public async Task Query_WhenOrchestratorRejectsTool_ReturnsSafeProblemDetails()
+    {
+        //---------------------------------------------------------------------------------------------------------------- Arrange
+        using var factory = new AssistantWebApplicationFactory
+        {
+            LlmClient = new StubLlmClient((_, _) => Task.FromResult(new LlmResponseDto(null, [new LlmToolUseDto("call_1", "unavailable_tool", "{}")])))
+        };
+        using var client = factory.CreateAuthenticatedClient();
+        var createResponse = await client.PostAsJsonAsync(ConversationsPath, new { Title = "Orchestrator failure" });
+        createResponse.EnsureSuccessStatusCode();
+        var conversation = await createResponse.Content.ReadFromJsonAsync<ConversationDto>();
+
+        //---------------------------------------------------------------------------------------------------------------- Act
+        var response = await client.PostAsJsonAsync(
+            AssistantPath,
+            new { ConversationId = conversation!.Id, Prompt = "Hello" });
+
+        //---------------------------------------------------------------------------------------------------------------- Assert
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("unavailable_tool", body);
+        var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        Assert.Equal(StatusCodes.Status502BadGateway, problem?.Status);
+        Assert.Equal("The assistant could not complete the request.", problem?.Detail);
     }
 
     [Theory]

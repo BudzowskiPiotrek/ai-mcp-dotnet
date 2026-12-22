@@ -58,10 +58,22 @@ public sealed class AssistantController : ControllerBase
         {
             return MapLlmFailure(exception);
         }
+        catch (AssistantException)
+        {
+            return MapAssistantFailure();
+        }
     }
     #endregion
 
     #region Private Methods
+    private ActionResult<AssistantResponseDto> MapAssistantFailure()
+    {
+        return Problem(
+            statusCode: StatusCodes.Status502BadGateway,
+            title: "Assistant error",
+            detail: "The assistant could not complete the request.");
+    }
+
     private ActionResult<AssistantResponseDto> MapLlmFailure(LlmException exception)
     {
         return exception.Failure switch
