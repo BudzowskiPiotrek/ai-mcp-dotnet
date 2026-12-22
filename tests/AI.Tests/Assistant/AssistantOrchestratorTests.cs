@@ -1,7 +1,6 @@
 using AI.Application.Assistant;
 using AI.Application.Llm;
 using AI.Application.Llm.Dto;
-using AI.Application.Rag.Dto;
 using AI.Application.Tools;
 using AI.Application.Tools.Dto;
 using AI.Tests.Llm;
@@ -30,11 +29,10 @@ public class AssistantOrchestratorTests
         };
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var result = await orchestrator.ExecuteAsync(history, "  New question  ");
+        var answer = await orchestrator.ExecuteAsync(history, "  New question  ");
 
         //---------------------------------------------------------------------------------------------------------------- Assert
-        Assert.Equal("Direct answer", result.Answer);
-        Assert.Empty(result.Sources);
+        Assert.Equal("Direct answer", answer);
         Assert.Equal(0, tool.ExecutionCount);
 
         var request = Assert.Single(requests);
@@ -51,14 +49,11 @@ public class AssistantOrchestratorTests
     public async Task ExecuteAsync_WithAllowedTool_ExecutesToolAndReturnsFinalResponse()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var source = new RagSourceDto(Guid.NewGuid(), 0.9, Guid.NewGuid(), "manual.md", 0, "Relevant fragment");
-        var tool = new RecordingTool("rag_search", new ToolResultDto("Tool result", [source]));
+        var tool = new RecordingTool("rag_search", new ToolResultDto("Tool result"));
         var requests = new List<LlmRequestDto>();
         var responses = new Queue<LlmResponseDto>(
         [
-            new LlmResponseDto(
-                null,
-                [new LlmToolUseDto("call_1", "rag_search", """{"query":"manual"}""")]),
+            new LlmResponseDto( null, [new LlmToolUseDto("call_1", "rag_search", """{"query":"manual"}""")]),
             new LlmResponseDto("Answer using tool")
         ]);
         var llm = new StubLlmClient((request, _) =>
@@ -69,13 +64,12 @@ public class AssistantOrchestratorTests
         var orchestrator = CreateOrchestrator(llm, [tool], ["rag_search"]);
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var result = await orchestrator.ExecuteAsync([], "Question");
+        var answer = await orchestrator.ExecuteAsync([], "Question");
 
         //---------------------------------------------------------------------------------------------------------------- Assert
-        Assert.Equal("Answer using tool", result.Answer);
+        Assert.Equal("Answer using tool", answer);
         Assert.Equal(1, tool.ExecutionCount);
         Assert.Equal("""{"query":"manual"}""", Assert.Single(tool.Arguments));
-        Assert.Equal(source, Assert.Single(result.Sources));
 
         Assert.Equal(2, requests.Count);
         var secondRequest = requests[1];
@@ -118,15 +112,9 @@ public class AssistantOrchestratorTests
         var llm = new StubLlmClient((_, _) =>
         {
             llmCalls++;
-            return Task.FromResult(new LlmResponseDto(
-                null,
-                [new LlmToolUseDto($"call_{llmCalls}", "rag_search", "{}")]));
+            return Task.FromResult(new LlmResponseDto(null, [new LlmToolUseDto($"call_{llmCalls}", "rag_search", "{}")]));
         });
-        var orchestrator = CreateOrchestrator(
-            llm,
-            [tool],
-            ["rag_search"],
-            maxToolIterations: 1);
+        var orchestrator = CreateOrchestrator(llm, [tool], ["rag_search"], maxToolIterations: 1);
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
         var exception = await Assert.ThrowsAsync<AssistantException>(() => orchestrator.ExecuteAsync([], "Question"));
@@ -140,12 +128,17 @@ public class AssistantOrchestratorTests
     public async Task ExecuteAsync_WhenToolThrows_ThrowsControlledException()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var tool = new RecordingTool("rag_search", exception: new InvalidOperationException("Sensitive tool detail"));
-        var llm = new StubLlmClient((_, _) => Task.FromResult(new LlmResponseDto(null, [new LlmToolUseDto("call_1", "rag_search", "{}")])));
+        var tool = new RecordingTool(
+            "rag_search",
+            exception: new InvalidOperationException("Sensitive tool detail"));
+        var llm = new StubLlmClient((_, _) => Task.FromResult(new LlmResponseDto(
+            null,
+            [new LlmToolUseDto("call_1", "rag_search", "{}")])));
         var orchestrator = CreateOrchestrator(llm, [tool], ["rag_search"]);
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
-        var exception = await Assert.ThrowsAsync<AssistantException>(() => orchestrator.ExecuteAsync([], "Question"));
+        var exception = await Assert.ThrowsAsync<AssistantException>(
+            () => orchestrator.ExecuteAsync([], "Question"));
 
         Assert.Equal(AssistantFailure.ToolExecutionFailed, exception.Failure);
         Assert.DoesNotContain("Sensitive", exception.Message);
@@ -159,7 +152,8 @@ public class AssistantOrchestratorTests
         var orchestrator = CreateOrchestrator(llm, [], []);
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
-        var exception = await Assert.ThrowsAsync<LlmException>(() => orchestrator.ExecuteAsync([], "Question"));
+        var exception = await Assert.ThrowsAsync<LlmException>(
+            () => orchestrator.ExecuteAsync([], "Question"));
 
         Assert.Equal(LlmFailure.InvalidResponse, exception.Failure);
     }
@@ -170,9 +164,14 @@ public class AssistantOrchestratorTests
         string[] enabledTools,
         int maxToolIterations = 4)
     {
-        var registry = new AssistantToolRegistry(tools, new ToolsOptions { Enabled = enabledTools });
+        var registry = new AssistantToolRegistry(
+            tools,
+            new ToolsOptions { Enabled = enabledTools });
 
-        return new AssistantOrchestrator(llmClient, registry, new AssistantOptions { MaxToolIterations = maxToolIterations });
+        return new AssistantOrchestrator(
+            llmClient,
+            registry,
+            new AssistantOptions { MaxToolIterations = maxToolIterations });
     }
 
     private sealed class RecordingTool : IAssistantTool

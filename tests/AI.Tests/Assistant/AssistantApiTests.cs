@@ -1,7 +1,5 @@
-using AI.Application.Conversations.Dto;
 using AI.Application.Assistant.Dto;
-using AI.Application.Assistant;
-using AI.Application.Conversations;
+using AI.Application.Conversations.Dto;
 using AI.Application.Llm;
 using AI.Tests.Infrastructure;
 using AI.Tests.Llm;
@@ -33,9 +31,7 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         var conversation = await CreateConversationAsync("Assistant conversation");
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await _client.PostAsJsonAsync(
-            AssistantPath,
-            new { ConversationId = conversation.Id, Prompt = "Hello assistant" });
+        var response = await _client.PostAsJsonAsync(AssistantPath, new { ConversationId = conversation.Id, Prompt = "Hello assistant" });
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -56,9 +52,7 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         using var anotherClient = _factory.CreateAuthenticatedClient("another-user");
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await anotherClient.PostAsJsonAsync(
-            AssistantPath,
-            new { ConversationId = conversation.Id, Prompt = "Hello" });
+        var response = await anotherClient.PostAsJsonAsync(AssistantPath, new { ConversationId = conversation.Id, Prompt = "Hello" });
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -71,16 +65,13 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         var conversation = await CreateConversationAsync("Validation conversation");
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await _client.PostAsJsonAsync(
-            AssistantPath,
-            new { ConversationId = conversation.Id, Prompt = "   " });
+        var response = await _client.PostAsJsonAsync(AssistantPath, new { ConversationId = conversation.Id, Prompt = "   " });
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var body = await response.Content.ReadAsStringAsync();
-        var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body,
-            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
         Assert.Equal(StatusCodes.Status400BadRequest, problem?.Status);
     }
 
@@ -97,9 +88,7 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         //---------------------------------------------------------------------------------------------------------------- Arrange
         using var factory = new AssistantWebApplicationFactory
         {
-            LlmClient = new StubLlmClient((_, _) => throw new LlmException(
-                failure,
-                "Sensitive provider detail"))
+            LlmClient = new StubLlmClient((_, _) => throw new LlmException(failure, "Sensitive provider detail"))
         };
         using var client = factory.CreateAuthenticatedClient();
         var createResponse = await client.PostAsJsonAsync(ConversationsPath, new { Title = $"Failure {failure}" });
@@ -107,25 +96,20 @@ public class AssistantApiTests : IClassFixture<AssistantWebApplicationFactory>
         var conversation = await createResponse.Content.ReadFromJsonAsync<ConversationDto>();
 
         //---------------------------------------------------------------------------------------------------------------- Act
-        var response = await client.PostAsJsonAsync(
-            AssistantPath,
-            new { ConversationId = conversation!.Id, Prompt = "Hello" });
+        var response = await client.PostAsJsonAsync(AssistantPath, new { ConversationId = conversation!.Id, Prompt = "Hello" });
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal(expectedStatus, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("Sensitive provider detail", body);
-        var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body,
-            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        var problem = System.Text.Json.JsonSerializer.Deserialize<ProblemDetails>(body, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
         Assert.Equal(expectedProblemStatus, problem?.Status);
     }
 
     private async Task<ConversationDto> CreateConversationAsync(string title)
     {
-        var response = await _client.PostAsJsonAsync(
-            ConversationsPath,
-            new { Title = title });
+        var response = await _client.PostAsJsonAsync(ConversationsPath, new { Title = title });
         response.EnsureSuccessStatusCode();
         var conversation = await response.Content.ReadFromJsonAsync<ConversationDto>();
 

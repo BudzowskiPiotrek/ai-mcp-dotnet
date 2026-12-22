@@ -42,7 +42,7 @@ public sealed class RagSearchTool : IAssistantTool
             cancellationToken: cancellationToken);
         var content = JsonSerializer.Serialize(retrieval);
 
-        return new ToolResultDto(content, retrieval.Sources);
+        return new ToolResultDto(content);
     }
 
     private static string ParseQuery(string argumentsJson)

@@ -11,7 +11,7 @@ namespace AI.Tests.Tools;
 public class RagSearchToolTests
 {
     [Fact]
-    public async Task ExecuteAsync_WithRelevantChunk_ReturnsSourcesWithoutCallingLlm()
+    public async Task ExecuteAsync_WithRelevantChunk_ReturnsRetrievalContentWithoutCallingLlm()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
         var embeddings = new FakeEmbeddingGenerator(_ => [1f, 0f]);
@@ -28,19 +28,18 @@ public class RagSearchToolTests
         var result = await tool.ExecuteAsync("""{"query":"manual"}""");
 
         //---------------------------------------------------------------------------------------------------------------- Assert
-        var source = Assert.Single(result.Sources!);
-        Assert.Equal(chunkId, source.ChunkId);
-        Assert.Equal("Contenido relevante.", source.Content);
         Assert.Equal("manual", Assert.Single(embeddings.Inputs));
         Assert.Null(llm.LastRequest);
 
         using var content = JsonDocument.Parse(result.Content);
         Assert.True(content.RootElement.GetProperty("HasContext").GetBoolean());
-        Assert.Equal(1, content.RootElement.GetProperty("Sources").GetArrayLength());
+        var source = Assert.Single(content.RootElement.GetProperty("Sources").EnumerateArray());
+        Assert.Equal(chunkId, source.GetProperty("ChunkId").GetGuid());
+        Assert.Equal("Contenido relevante.", source.GetProperty("Content").GetString());
     }
 
     [Fact]
-    public async Task ExecuteAsync_WithoutRelevantChunks_ReturnsEmptySourcesWithoutCallingLlm()
+    public async Task ExecuteAsync_WithoutRelevantChunks_ReturnsEmptyRetrievalContentWithoutCallingLlm()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
         var embeddings = new FakeEmbeddingGenerator(_ => [1f, 0f]);
@@ -52,7 +51,6 @@ public class RagSearchToolTests
         var result = await tool.ExecuteAsync("""{"query":"manual"}""");
 
         //---------------------------------------------------------------------------------------------------------------- Assert
-        Assert.Empty(result.Sources!);
         Assert.Null(llm.LastRequest);
 
         using var content = JsonDocument.Parse(result.Content);

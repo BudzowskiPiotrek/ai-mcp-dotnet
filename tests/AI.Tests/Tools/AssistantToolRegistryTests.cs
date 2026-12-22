@@ -12,9 +12,7 @@ public class AssistantToolRegistryTests
         //---------------------------------------------------------------------------------------------------------------- Arrange
         var ragSearch = new StubTool("rag_search");
         var other = new StubTool("other");
-        var registry = new AssistantToolRegistry(
-            [ragSearch, other],
-            new ToolsOptions { Enabled = ["rag_search"] });
+        var registry = new AssistantToolRegistry([ragSearch, other], new ToolsOptions { Enabled = ["rag_search"] });
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
         var definition = Assert.Single(registry.GetAvailableTools());

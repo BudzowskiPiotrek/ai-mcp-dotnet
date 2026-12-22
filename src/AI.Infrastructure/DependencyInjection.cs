@@ -1,9 +1,12 @@
+using AI.Application.Assistant;
 using AI.Application.Conversations;
 using AI.Application.Documents;
 using AI.Application.Embeddings;
 using AI.Application.Llm;
 using AI.Application.Rag;
+using AI.Application.Tools;
 using AI.Application.Vectors;
+using AI.Infrastructure.Assistant;
 using AI.Infrastructure.Conversations;
 using AI.Infrastructure.Documents;
 using AI.Infrastructure.Embeddings;
@@ -11,6 +14,7 @@ using AI.Infrastructure.Llm;
 using AI.Infrastructure.Persistence;
 using AI.Infrastructure.Persistence.Context;
 using AI.Infrastructure.Rag;
+using AI.Infrastructure.Tools;
 using AI.Infrastructure.Vectors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -52,6 +56,21 @@ public static class DependencyInjection
 
         services.AddSingleton<IValidateOptions<RagOptions>, RagOptionsValidator>();
         services.AddSingleton(provider => provider.GetRequiredService<IOptions<RagOptions>>().Value);
+
+        // Assistant tools ----------------------------------------------------------------------
+        services.AddOptions<ToolsOptions>()
+                .Bind(configuration.GetSection(ToolsOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<ToolsOptions>, ToolsOptionsValidator>();
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ToolsOptions>>().Value);
+
+        services.AddOptions<AssistantOptions>()
+                .Bind(configuration.GetSection(AssistantOptions.SectionName))
+                .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<AssistantOptions>, AssistantOptionsValidator>();
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<AssistantOptions>>().Value);
 
         // Document ingestion -------------------------------------------------------------------
         services.AddOptions<DocumentExtractionOptions>()

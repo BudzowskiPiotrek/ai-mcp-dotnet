@@ -1,9 +1,7 @@
-using AI.Application.Llm.Dto;
 using AI.Application.Assistant.Dto;
 using AI.Application.Conversations;
-using AI.Application.Llm;
+using AI.Application.Llm.Dto;
 using AI.Domain.Conversations;
-using System.Text;
 
 namespace AI.Application.Assistant;
 
@@ -12,14 +10,14 @@ public sealed class AssistantService
     private const string SystemPrompt = "You are a helpful assistant.....tbc";
 
     private readonly IConversationRepository _repository;
-    private readonly ILlmClient _llmClient;
+    private readonly AssistantOrchestrator _orchestrator;
 
     public AssistantService(
         IConversationRepository repository,
-        ILlmClient llmClient)
+        AssistantOrchestrator orchestrator)
     {
         _repository = repository;
-        _llmClient = llmClient;
+        _orchestrator = orchestrator;
     }
 
     public async Task<AssistantResponseDto?> QueryAsync(
@@ -49,19 +47,10 @@ public sealed class AssistantService
                 $"Prompt cannot exceed {Message.ContentMaxLength} characters.");
         }
 
-        var request = new LlmRequestDto(
-            BuildPrompt(conversation, normalizedPrompt),
-            SystemPrompt);
-
-        var llmResponse = await _llmClient.CompleteAsync(request, cancellationToken);
-        var answer = llmResponse?.Content;
-
-        if (string.IsNullOrWhiteSpace(answer))
-        {
-            throw new LlmException(
-                LlmFailure.InvalidResponse,
-                "The LLM provider returned an empty response.");
-        }
+        var answer = await _orchestrator.ExecuteAsync(
+            BuildHistory(conversation),
+            normalizedPrompt,
+            cancellationToken);
 
         var now = DateTimeOffset.UtcNow;
 
@@ -79,27 +68,22 @@ public sealed class AssistantService
             assistantMessage.CreatedAt);
     }
 
-    private static string BuildPrompt(Conversation conversation, string prompt)
+    private static IReadOnlyList<LlmMessageDto> BuildHistory(Conversation conversation)
     {
-        if (conversation.Messages.Count == 0)
+        var messages = new List<LlmMessageDto>(conversation.Messages.Count + 1)
         {
-            return prompt;
-        }
-
-        var builder = new StringBuilder();
+            new(LlmRole.System, SystemPrompt)
+        };
 
         foreach (var message in conversation.Messages)
         {
-            var role = message.Role == MessageRole.User ? "User" : "Assistant";
+            var role = message.Role == MessageRole.User
+                ? LlmRole.User
+                : LlmRole.Assistant;
 
-            builder.Append(role)
-                   .Append(": ")
-                   .AppendLine(message.Content);
+            messages.Add(new LlmMessageDto(role, message.Content));
         }
 
-        builder.Append("User: ")
-               .Append(prompt);
-
-        return builder.ToString();
+        return messages;
     }
 }

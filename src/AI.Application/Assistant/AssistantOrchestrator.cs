@@ -1,7 +1,5 @@
-using AI.Application.Assistant.Dto;
 using AI.Application.Llm;
 using AI.Application.Llm.Dto;
-using AI.Application.Rag.Dto;
 using AI.Application.Tools;
 using AI.Application.Tools.Dto;
 
@@ -23,7 +21,7 @@ public sealed class AssistantOrchestrator
         _options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public async Task<AssistantOrchestratorResultDto> ExecuteAsync(
+    public async Task<string> ExecuteAsync(
         IReadOnlyList<LlmMessageDto> history,
         string prompt,
         CancellationToken cancellationToken = default)
@@ -41,7 +39,6 @@ public sealed class AssistantOrchestrator
         };
 
         var tools = _toolRegistry.GetAvailableTools();
-        var sources = new List<RagSourceDto>();
         var toolIterations = 0;
 
         while (true)
@@ -59,9 +56,7 @@ public sealed class AssistantOrchestrator
 
             if (response.ToolUses is not { Count: > 0 } toolUses)
             {
-                return new AssistantOrchestratorResultDto(
-                    response.Content!,
-                    sources);
+                return response.Content!;
             }
 
             if (toolIterations >= _options.MaxToolIterations)
@@ -82,11 +77,6 @@ public sealed class AssistantOrchestrator
             foreach (var (toolUse, tool) in resolvedTools)
             {
                 var result = await ExecuteToolAsync(toolUse, tool, cancellationToken);
-
-                if (result.Sources is { Count: > 0 })
-                {
-                    sources.AddRange(result.Sources);
-                }
 
                 messages.Add(new LlmMessageDto(
                     LlmRole.Tool,
