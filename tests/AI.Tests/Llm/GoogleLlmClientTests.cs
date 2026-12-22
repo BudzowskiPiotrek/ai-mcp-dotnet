@@ -67,7 +67,7 @@ public class GoogleLlmClientTests
             [
                 new LlmMessageDto(LlmRole.System, "Usa herramientas si hace falta."),
                 new LlmMessageDto(LlmRole.User, "¿Cuántas palabras tiene hola mundo?"),
-                new LlmMessageDto(LlmRole.Assistant, null, [new LlmToolUseDto("call_1", "text_statistics", """{"text":"hola mundo"}""")]),
+                new LlmMessageDto(LlmRole.Assistant, null, [new LlmToolUseDto("call_1", "text_statistics", """{"text":"hola mundo"}""", "opaque-signature")]),
                 new LlmMessageDto(LlmRole.Tool, """{"words":2}""", ToolCallId: "call_1", ToolName: "text_statistics")], [tool]);
 
         //---------------------------------------------------------------------------------------------------------------- Act
@@ -96,9 +96,11 @@ public class GoogleLlmClientTests
         var assistantContent = contents[1];
         Assert.Equal("model", assistantContent.GetProperty("role").GetString());
 
-        var functionCall = assistantContent.GetProperty("parts")[0].GetProperty("functionCall");
+        var assistantPart = assistantContent.GetProperty("parts")[0];
+        var functionCall = assistantPart.GetProperty("functionCall");
         Assert.Equal("text_statistics", functionCall.GetProperty("name").GetString());
         Assert.Equal("hola mundo", functionCall.GetProperty("args").GetProperty("text").GetString());
+        Assert.Equal("opaque-signature", assistantPart.GetProperty("thoughtSignature").GetString());
 
         var toolContent = contents[2];
         Assert.Equal("user", toolContent.GetProperty("role").GetString());
@@ -127,7 +129,8 @@ public class GoogleLlmClientTests
                         "functionCall": {
                           "name": "text_statistics",
                           "args": { "text": "hola mundo" }
-                        }
+                        },
+                        "thoughtSignature": "opaque-signature"
                       }
                     ]
                   }
@@ -149,6 +152,7 @@ public class GoogleLlmClientTests
         var toolUse = Assert.Single(response.ToolUses!);
         Assert.Equal("call_1", toolUse.Id);
         Assert.Equal("text_statistics", toolUse.Name);
+        Assert.Equal("opaque-signature", toolUse.ThoughtSignature);
 
         using var arguments = JsonDocument.Parse(toolUse.ArgumentsJson);
         Assert.Equal("hola mundo", arguments.RootElement.GetProperty("text").GetString());

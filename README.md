@@ -74,10 +74,18 @@ Optional LLM settings use the provider section, for example `Llm__OpenAi__BaseUr
 
 Enable tools through the explicit allowlist, and optionally limit tool iterations:
 
+Tools are registered but only exposed to the LLM when enabled through `Tools:Enabled`:
+
 ```bash
 export Tools__Enabled__0="rag_search"
+export Tools__Enabled__1="estimate_one_rep_max"
 export Assistant__MaxToolIterations="4"
 ```
+
+Available tools:
+
+- `rag_search`: searches indexed documentation.
+- `estimate_one_rep_max`: estimates 1RM from `weight` (kg) and `reps` (1–10) using the Brzycki formula.
 
 Assistant endpoint: `POST /api/v1/assistant/query` with `ConversationId` and `Prompt`. The LLM may answer directly or call `rag_search`; the client receives only the final answer, not internal tool results or sources.
 

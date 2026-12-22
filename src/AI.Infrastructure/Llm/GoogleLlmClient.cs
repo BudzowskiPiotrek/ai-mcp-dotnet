@@ -41,6 +41,9 @@ public sealed class GoogleLlmClient : ILlmClient
         timeoutSource.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
 
         var payload = BuildPayload(request);
+        //// for debugging purposes only
+        //Console.WriteLine("=== GOOGLE REQUEST ===");
+        //Console.WriteLine(payload);
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, BuildEndpoint())
         {
@@ -56,6 +59,11 @@ public sealed class GoogleLlmClient : ILlmClient
                 HttpCompletionOption.ResponseHeadersRead,
                 timeoutSource.Token);
 
+            var body = await response.Content.ReadAsStringAsync(timeoutSource.Token);
+            //// for debugging purposes only
+            //Console.WriteLine("=== GOOGLE RESPONSE ===");
+            //Console.WriteLine(body);
+
             if (!response.IsSuccessStatusCode)
             {
                 throw new LlmException(
@@ -63,8 +71,7 @@ public sealed class GoogleLlmClient : ILlmClient
                     "The LLM provider returned an error.");
             }
 
-            await using var stream = await response.Content.ReadAsStreamAsync(timeoutSource.Token);
-            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: timeoutSource.Token);
+            using var document = JsonDocument.Parse(body);
 
             var llmResponse = ExtractResponse(document);
 
@@ -208,14 +215,21 @@ public sealed class GoogleLlmClient : ILlmClient
         {
             foreach (var toolUse in toolUses)
             {
-                parts.Add(new Dictionary<string, object?>
+                var part = new Dictionary<string, object?>
                 {
                     ["functionCall"] = new Dictionary<string, object?>
                     {
                         ["name"] = toolUse.Name,
                         ["args"] = ParseJson(toolUse.ArgumentsJson)
                     }
-                });
+                };
+
+                if (!string.IsNullOrWhiteSpace(toolUse.ThoughtSignature))
+                {
+                    part["thoughtSignature"] = toolUse.ThoughtSignature;
+                }
+
+                parts.Add(part);
             }
         }
 
@@ -324,10 +338,17 @@ public sealed class GoogleLlmClient : ILlmClient
                 ? argsElement.GetRawText()
                 : "{}";
 
+            var thoughtSignature = part.TryGetProperty("thoughtSignature", out var signatureElement) &&
+                                   signatureElement.ValueKind == JsonValueKind.String &&
+                                   !string.IsNullOrWhiteSpace(signatureElement.GetString())
+                ? signatureElement.GetString()
+                : null;
+
             toolUses.Add(new LlmToolUseDto(
                 $"call_{toolUses.Count + 1}",
                 name,
-                arguments));
+                arguments,
+                thoughtSignature));
         }
 
         var responseContent = text.Length > 0 ? text.ToString() : null;

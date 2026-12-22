@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<DocumentIngestionService>();
         services.AddScoped<RagService>();
         services.AddScoped<IAssistantTool, RagSearchTool>();
+        services.AddScoped<IAssistantTool, EstimateOneRepMaxTool>();
         services.AddScoped<AssistantToolRegistry>();
         services.AddScoped<AssistantOrchestrator>();
 
