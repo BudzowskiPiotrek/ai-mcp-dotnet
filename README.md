@@ -14,13 +14,13 @@ Early-stage project. It currently includes:
 
 - Base API with health checks, ProblemDetails, and OpenAPI.
 - PostgreSQL conversation persistence with per-user ownership (EF Core, migrations are manual).
-- OpenAI LLM integration and `POST /api/v1/assistant/query` (requires external `Llm:ApiKey`).
-- OpenAI embedding generation (`text-embedding-3-small`, requires external `Embeddings:ApiKey`), currently without an HTTP endpoint.
-- Vector storage and cosine similarity search on PostgreSQL with `pgvector` (`IVectorStore` / `PostgresVectorStore`), currently without an HTTP endpoint.
+- LLM integration with OpenAI and Google, including tool calling through `POST /api/v1/assistant/query` (external provider API key required).
+- Document ingestion, OpenAI embedding generation (`text-embedding-3-small`), and vector storage with cosine similarity search on PostgreSQL/`pgvector`.
+- RAG retrieval exposed internally to the assistant through the `rag_search` tool. There is no standalone RAG endpoint; `rag_search` must be enabled in `Tools:Enabled`.
 - Unit and integration tests.
 - Continuous integration with GitHub Actions.
 
-There is no RAG or MCP integration yet.
+MCP integration is not implemented yet.
 
 ## Stack
 
@@ -50,19 +50,36 @@ export ConnectionStrings__Postgres="Host=localhost;Port=5432;Database=ai_api;Use
 
 Migrations are applied manually; the service does not run migrations at startup.
 
-## OpenAI configuration
+## LLM and RAG configuration
 
-Set credentials externally (do not commit them):
+Set credentials externally (do not commit them). OpenAI is the default LLM provider:
 
 ```bash
-export Llm__ApiKey="<your-openai-api-key>"
-export Llm__Model="gpt-4o-mini"
+export Llm__Provider="OpenAI"
+export Llm__OpenAi__ApiKey="<your-openai-api-key>"
+export Llm__OpenAi__Model="gpt-4o-mini"
 export Embeddings__ApiKey="<your-openai-api-key>"
 export Embeddings__Model="text-embedding-3-small"
 ```
 
-Optional: `Llm__BaseUrl`, `Llm__TimeoutSeconds`, `Llm__MaxOutputTokens`, `Embeddings__BaseUrl`, `Embeddings__TimeoutSeconds`, `Embeddings__ExpectedDimensions` (default `1536`).
-Assistant endpoint: `POST /api/v1/assistant/query` with `ConversationId` and `Prompt`.
+To use Google instead:
+
+```bash
+export Llm__Provider="Google"
+export Llm__Google__ApiKey="<your-google-ai-api-key>"
+export Llm__Google__Model="gemini-3.5-flash"
+```
+
+Optional LLM settings use the provider section, for example `Llm__OpenAi__BaseUrl`, `Llm__OpenAi__TimeoutSeconds`, `Llm__OpenAi__MaxOutputTokens`, and the equivalent `Llm__Google__*` variables. Embedding settings: `Embeddings__BaseUrl`, `Embeddings__TimeoutSeconds`, and `Embeddings__ExpectedDimensions` (default `1536`).
+
+Enable tools through the explicit allowlist, and optionally limit tool iterations:
+
+```bash
+export Tools__Enabled__0="rag_search"
+export Assistant__MaxToolIterations="4"
+```
+
+Assistant endpoint: `POST /api/v1/assistant/query` with `ConversationId` and `Prompt`. The LLM may answer directly or call `rag_search`; the client receives only the final answer, not internal tool results or sources.
 
 ## Tests
 
@@ -90,4 +107,4 @@ tests/
 
 ## Limitations
 
-Conversations are stored in PostgreSQL, schema migrations are manual, and the vector store requires the PostgreSQL `pgvector` extension (enabled by the `AddVectorStore` migration). The vector dimension is fixed at 1536. RAG and MCP are not implemented yet.
+Conversations are stored in PostgreSQL, schema migrations are manual, and the vector store requires the PostgreSQL `pgvector` extension (enabled by the `AddVectorStore` migration). The vector dimension is fixed at 1536. Document ingestion and embedding generation have no HTTP endpoints. RAG retrieval is available only through the assistant's `rag_search` tool when enabled, MCP is not implemented yet.
