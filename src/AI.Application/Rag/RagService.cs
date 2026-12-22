@@ -1,32 +1,21 @@
 using AI.Application.Documents;
 using AI.Application.Embeddings;
 using AI.Application.Embeddings.Dto;
-using AI.Application.Llm;
-using AI.Application.Llm.Dto;
 using AI.Application.Rag.Dto;
 using AI.Application.Vectors;
 using AI.Application.Vectors.Dto;
 using System.Globalization;
-using System.Text;
 
 namespace AI.Application.Rag;
 
 public sealed class RagService
 {
     #region Fields
-    public const string NoContextAnswer = "No se dispone de documentación para responder a esta consulta.";
-
     public const int MaxQuestionLength = 8000;
     public const int MaxMetadataFilters = 20;
 
-    private const string SystemPrompt =
-        "You are a retrieval-augmented assistant. Answer only with the provided context. " +
-        "If the context does not contain the answer, state that you do not have enough information. " +
-        "Cite the used fragments using their [n] references.";
-
     private readonly IEmbeddingGenerator _embeddingGenerator;
     private readonly IVectorStore _vectorStore;
-    private readonly ILlmClient _llmClient;
     private readonly RagOptions _options;
     #endregion
 
@@ -34,12 +23,10 @@ public sealed class RagService
     public RagService(
         IEmbeddingGenerator embeddingGenerator,
         IVectorStore vectorStore,
-        ILlmClient llmClient,
         RagOptions options)
     {
         _embeddingGenerator = embeddingGenerator;
         _vectorStore = vectorStore;
-        _llmClient = llmClient;
         _options = options ?? throw new ArgumentNullException(nameof(options));
     }
     #endregion
@@ -58,40 +45,6 @@ public sealed class RagService
         return new RagRetrievalDto(sources.Count > 0, sources);
     }
 
-    public async Task<RagAnswerDto> QueryAsync(
-        string question,
-        IReadOnlyDictionary<string, string>? metadataFilters = null,
-        CancellationToken cancellationToken = default)
-    {
-        var normalizedQuestion = ValidateQuestion(question);
-        var filters = CopyAndValidateFilters(metadataFilters);
-
-        var sources = await RetrieveCoreAsync(normalizedQuestion, filters, cancellationToken);
-
-        if (sources.Count == 0)
-        {
-            return new RagAnswerDto(NoContextAnswer, false, []);
-        }
-
-        var llmResponse = await _llmClient.CompleteAsync(
-            new LlmRequestDto(
-            [
-                new LlmMessageDto(LlmRole.System, SystemPrompt),
-                new LlmMessageDto(LlmRole.User, BuildPrompt(normalizedQuestion, sources))
-            ]),
-            cancellationToken);
-
-        var answer = llmResponse?.Content;
-
-        if (string.IsNullOrWhiteSpace(answer))
-        {
-            throw new LlmException(
-                LlmFailure.InvalidResponse,
-                "The LLM provider returned an empty response.");
-        }
-
-        return new RagAnswerDto(answer, true, sources);
-    }
     #endregion
 
     #region Private Methods
@@ -154,33 +107,6 @@ public sealed class RagService
         }
 
         return sources;
-    }
-
-    private static string BuildPrompt(string question, IReadOnlyList<RagSourceDto> sources)
-    {
-        var context = new StringBuilder();
-
-        for (var index = 0; index < sources.Count; index++)
-        {
-            if (index > 0)
-            {
-                context.AppendLine();
-            }
-
-            context.Append('[')
-                   .Append(index + 1)
-                   .Append("] ")
-                   .AppendLine(sources[index].Content);
-        }
-
-        return $"""
-            Question: {question}
-
-            Context:
-            {context}
-
-            Answer the question using only the context. Cite the fragments you use as [n].
-            """;
     }
 
     private static RagSourceDto ToSource(VectorSearchResultDto result, string content)

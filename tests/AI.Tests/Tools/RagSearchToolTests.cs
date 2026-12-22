@@ -3,7 +3,6 @@ using AI.Application.Rag;
 using AI.Application.Tools.Implementations;
 using AI.Application.Vectors.Dto;
 using AI.Tests.Documents.Fakes;
-using AI.Tests.Llm;
 using System.Text.Json;
 
 namespace AI.Tests.Tools;
@@ -11,13 +10,12 @@ namespace AI.Tests.Tools;
 public class RagSearchToolTests
 {
     [Fact]
-    public async Task ExecuteAsync_WithRelevantChunk_ReturnsRetrievalContentWithoutCallingLlm()
+    public async Task ExecuteAsync_WithRelevantChunk_ReturnsRetrievalContent()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
         var embeddings = new FakeEmbeddingGenerator(_ => [1f, 0f]);
         var store = new InMemoryVectorStore();
-        var llm = new FakeLlmClient();
-        var rag = new RagService(embeddings, store, llm, new RagOptions());
+        var rag = new RagService(embeddings, store, new RagOptions());
         var tool = new RagSearchTool(rag);
         var documentId = Guid.NewGuid();
         var chunkId = Guid.NewGuid();
@@ -29,7 +27,6 @@ public class RagSearchToolTests
 
         //---------------------------------------------------------------------------------------------------------------- Assert
         Assert.Equal("manual", Assert.Single(embeddings.Inputs));
-        Assert.Null(llm.LastRequest);
 
         using var content = JsonDocument.Parse(result.Content);
         Assert.True(content.RootElement.GetProperty("HasContext").GetBoolean());
@@ -39,20 +36,17 @@ public class RagSearchToolTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_WithoutRelevantChunks_ReturnsEmptyRetrievalContentWithoutCallingLlm()
+    public async Task ExecuteAsync_WithoutRelevantChunks_ReturnsEmptyRetrievalContent()
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
         var embeddings = new FakeEmbeddingGenerator(_ => [1f, 0f]);
-        var llm = new FakeLlmClient();
-        var rag = new RagService(embeddings, new InMemoryVectorStore(), llm, new RagOptions());
+        var rag = new RagService(embeddings, new InMemoryVectorStore(), new RagOptions());
         var tool = new RagSearchTool(rag);
 
         //---------------------------------------------------------------------------------------------------------------- Act
         var result = await tool.ExecuteAsync("""{"query":"manual"}""");
 
         //---------------------------------------------------------------------------------------------------------------- Assert
-        Assert.Null(llm.LastRequest);
-
         using var content = JsonDocument.Parse(result.Content);
         Assert.False(content.RootElement.GetProperty("HasContext").GetBoolean());
         Assert.Equal(0, content.RootElement.GetProperty("Sources").GetArrayLength());
@@ -67,7 +61,7 @@ public class RagSearchToolTests
     public async Task ExecuteAsync_WithInvalidArguments_ThrowsArgumentException(string argumentsJson)
     {
         //---------------------------------------------------------------------------------------------------------------- Arrange
-        var rag = new RagService(new FakeEmbeddingGenerator(_ => [1f, 0f]), new InMemoryVectorStore(), new FakeLlmClient(), new RagOptions());
+        var rag = new RagService(new FakeEmbeddingGenerator(_ => [1f, 0f]), new InMemoryVectorStore(), new RagOptions());
         var tool = new RagSearchTool(rag);
 
         //---------------------------------------------------------------------------------------------------------------- Act and Assert
