@@ -9,9 +9,9 @@ using System.Text.Json;
 
 namespace AI.Tests.Embeddings;
 
-public class OpenAiEmbeddingGeneratorTests
+public class ClientEmbeddingGeneratorTests
 {
-    private static OpenAiEmbeddingGenerator CreateGenerator(
+    private static ClientEmbeddingGenerator CreateGenerator(
         StubHttpMessageHandler handler,
         string apiKey = "test-openai-key",
         int timeoutSeconds = 30,
@@ -26,7 +26,7 @@ public class OpenAiEmbeddingGeneratorTests
             ExpectedDimensions = expectedDimensions
         });
 
-        return new OpenAiEmbeddingGenerator(new HttpClient(handler), options);
+        return new ClientEmbeddingGenerator(new HttpClient(handler), options);
     }
 
     private static string VectorResponse(int dimensions)

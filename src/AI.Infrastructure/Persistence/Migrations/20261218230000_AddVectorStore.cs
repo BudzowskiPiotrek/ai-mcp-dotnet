@@ -16,7 +16,7 @@ namespace AI.Infrastructure.Persistence.Migrations
                 """
                 CREATE TABLE vectors (
                     id uuid NOT NULL,
-                    embedding vector(1536) NOT NULL,
+                    embedding vector(1024) NOT NULL,
                     metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
                     created_at timestamp with time zone NOT NULL,
                     CONSTRAINT pk_vectors PRIMARY KEY (id)

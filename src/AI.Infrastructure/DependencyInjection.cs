@@ -119,7 +119,7 @@ public static class DependencyInjection
                 .ValidateOnStart();
 
         services.AddSingleton<IValidateOptions<EmbeddingClientOptions>, EmbeddingClientOptionsValidator>();
-        services.AddSingleton<IEmbeddingGenerator, OpenAiEmbeddingGenerator>();
+        services.AddSingleton<IEmbeddingGenerator, ClientEmbeddingGenerator>();
 
         // Shared Http Client -------------------------------------------------------------------
         services.AddSingleton(_ => new HttpClient

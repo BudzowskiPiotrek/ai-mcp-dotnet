@@ -15,7 +15,7 @@ Early-stage project. It currently includes:
 - Base API with health checks, ProblemDetails, and OpenAPI.
 - PostgreSQL conversation persistence with per-user ownership (EF Core, migrations are manual).
 - LLM integration with OpenAI and Google, including tool calling through `POST /api/v1/assistant/query` (external provider API key required).
-- Document ingestion, OpenAI embedding generation (`text-embedding-3-small`), and vector storage with cosine similarity search on PostgreSQL/`pgvector`.
+- Document ingestion, embedding generation through an OpenAI-compatible HTTP API (default: local Ollama `bge-m3`, 1024 dimensions), and vector storage with cosine similarity search on PostgreSQL/`pgvector`.
 - RAG retrieval exposed internally to the assistant through the `rag_search` tool. There is no standalone RAG endpoint; `rag_search` must be enabled in `Tools:Enabled`.
 - Unit and integration tests.
 - Continuous integration with GitHub Actions.
@@ -58,8 +58,14 @@ Set credentials externally (do not commit them). OpenAI is the default LLM provi
 export Llm__Provider="OpenAI"
 export Llm__OpenAi__ApiKey="<your-openai-api-key>"
 export Llm__OpenAi__Model="gpt-4o-mini"
-export Embeddings__ApiKey="<your-openai-api-key>"
-export Embeddings__Model="text-embedding-3-small"
+```
+
+Embeddings use an OpenAI-compatible `/embeddings` endpoint. The default example targets local Ollama with `bge-m3`:
+
+```bash
+export Embeddings__BaseUrl="http://localhost:11434/v1/"
+export Embeddings__Model="bge-m3"
+export Embeddings__ApiKey="ollama"
 ```
 
 To use Google instead:
@@ -70,7 +76,7 @@ export Llm__Google__ApiKey="<your-google-ai-api-key>"
 export Llm__Google__Model="gemini-3.5-flash"
 ```
 
-Optional LLM settings use the provider section, for example `Llm__OpenAi__BaseUrl`, `Llm__OpenAi__TimeoutSeconds`, `Llm__OpenAi__MaxOutputTokens`, and the equivalent `Llm__Google__*` variables. Embedding settings: `Embeddings__BaseUrl`, `Embeddings__TimeoutSeconds`, and `Embeddings__ExpectedDimensions` (default `1536`).
+Optional LLM settings use the provider section, for example `Llm__OpenAi__BaseUrl`, `Llm__OpenAi__TimeoutSeconds`, `Llm__OpenAi__MaxOutputTokens`, and the equivalent `Llm__Google__*` variables. Embedding settings: `Embeddings__TimeoutSeconds` and `Embeddings__ExpectedDimensions` (default `1024`).
 
 Enable tools through the explicit allowlist, and optionally limit tool iterations:
 
@@ -115,4 +121,4 @@ tests/
 
 ## Limitations
 
-Conversations are stored in PostgreSQL, schema migrations are manual, and the vector store requires the PostgreSQL `pgvector` extension (enabled by the `AddVectorStore` migration). The vector dimension is fixed at 1536. Document ingestion and embedding generation have no HTTP endpoints. RAG retrieval is available only through the assistant's `rag_search` tool when enabled, MCP is not implemented yet.
+Conversations are stored in PostgreSQL, schema migrations are manual, and the vector store requires the PostgreSQL `pgvector` extension (enabled by the `AddVectorStore` migration). The vector dimension is fixed at 1024. Document ingestion and embedding generation have no HTTP endpoints. RAG retrieval is available only through the assistant's `rag_search` tool when enabled, MCP is not implemented yet.

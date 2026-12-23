@@ -7,12 +7,12 @@ using System.Text.Json;
 
 namespace AI.Infrastructure.Embeddings;
 
-public sealed class OpenAiEmbeddingGenerator : IEmbeddingGenerator
+public sealed class ClientEmbeddingGenerator : IEmbeddingGenerator
 {
     private readonly HttpClient _httpClient;
     private readonly EmbeddingClientOptions _options;
 
-    public OpenAiEmbeddingGenerator(
+    public ClientEmbeddingGenerator(
         HttpClient httpClient,
         IOptions<EmbeddingClientOptions> options)
     {

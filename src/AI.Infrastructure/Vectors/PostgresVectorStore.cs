@@ -11,7 +11,7 @@ namespace AI.Infrastructure.Vectors;
 
 public sealed class PostgresVectorStore : IVectorStore
 {
-    public const int Dimensions = 1536;
+    public const int Dimensions = 1024;
     public const int MinLimit = 1;
     public const int MaxLimit = 100;
 
